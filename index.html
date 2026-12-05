@@ -183,13 +183,21 @@
         <div class="grow"><label for="syncEmail">Email for sign-in link</label><input id="syncEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
         <button type="button" class="btn-accent" id="magicLinkBtn" style="min-height:48px">Email Me a Sign-In Link</button>
       </div>
-      <p class="hint" style="margin-top:8px">No password. Supabase emails you a link — open it on the device you're signing in, and you're in. Do it once per device.</p>
+      <div class="sync-row" style="margin-top:8px">
+        <div class="grow"><label for="syncPassword">Password — if you've set one</label><input id="syncPassword" type="password" autocomplete="current-password" placeholder="Sign in with a password — no email needed" /></div>
+        <button type="button" id="pwSignInBtn" style="min-height:48px">Sign In with Password</button>
+      </div>
+      <p class="hint" style="margin-top:8px">No password yet? Supabase emails you a link — open it on the device you're signing in, and you're in. Once you're signed in, set a password in this same card and you'll never need the email link again — handy, because the free email service only sends 2 links an hour.</p>
     </div>
     <div id="syncSignedIn" style="display:none">
       <div class="sync-row">
         <p style="margin:0">Signed in as <strong id="syncUserEmail"></strong></p>
         <button type="button" id="syncNowBtn">Sync Now</button>
         <button type="button" id="signOutBtn">Sign Out</button>
+      </div>
+      <div class="sync-row" style="margin-top:8px">
+        <div class="grow"><label for="setPwInput">Sign-in password</label><input id="setPwInput" type="password" autocomplete="new-password" placeholder="Set a password — then sign in anywhere without email links" /></div>
+        <button type="button" id="setPwBtn">Set Password</button>
       </div>
     </div>
     <p class="sync-status" id="syncStatus">Signed out<small>Local work on this device is saved in this browser and kept until you sign in.</small></p>
@@ -1391,6 +1399,39 @@ $("magicLinkBtn").addEventListener("click", function(){
   });
 });
 $("syncEmail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("magicLinkBtn").click(); } });
+$("pwSignInBtn").addEventListener("click", function(){
+  var email=($("syncEmail").value||"").trim();
+  var pw=$("syncPassword").value||"";
+  if(!email || email.indexOf("@")<1){ toast("Type your email above first"); $("syncEmail").focus(); return; }
+  if(!pw){ toast("Type your password first"); $("syncPassword").focus(); return; }
+  if(!sb){ toast("Sync is still loading \u2014 try again in a moment"); return; }
+  $("pwSignInBtn").disabled=true;
+  sb.auth.signInWithPassword({ email: email, password: pw }).then(function(res){
+    $("pwSignInBtn").disabled=false;
+    if(res && res.error) throw res.error;
+    $("syncPassword").value="";
+    toast("Signed in \u2014 sync is live");
+  }).catch(function(err){
+    $("pwSignInBtn").disabled=false;
+    toast("Password sign-in failed \u2014 "+((err&&err.message)||"check the password"));
+  });
+});
+$("syncPassword").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("pwSignInBtn").click(); } });
+$("setPwBtn").addEventListener("click", function(){
+  var pw=$("setPwInput").value||"";
+  if(pw.length<8){ toast("Use at least 8 characters for the password"); $("setPwInput").focus(); return; }
+  if(!sb || !syncUser){ toast("Sign in first"); return; }
+  $("setPwBtn").disabled=true;
+  sb.auth.updateUser({ password: pw }).then(function(res){
+    $("setPwBtn").disabled=false;
+    if(res && res.error) throw res.error;
+    $("setPwInput").value="";
+    toast("Password set \u2014 from now on, sign in with email + password, no email link needed");
+  }).catch(function(err){
+    $("setPwBtn").disabled=false;
+    toast("Couldn't set the password \u2014 "+((err&&err.message)||"try again"));
+  });
+});
 $("signOutBtn").addEventListener("click", function(){
   if(!sb) return;
   sb.auth.signOut().then(function(){
