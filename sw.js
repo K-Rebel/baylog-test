@@ -1,6 +1,6 @@
 /* BayLog Pro offline support. Online: always fetches the newest copy. Offline: uses the last saved one. */
 var CACHE = "baylog-v1";
-var page = new URL(self.location).searchParams.get("page") || "baylog_pro.html";
+var page = new URL(self.location).searchParams.get("page") || "./";
 var FILES = [page, "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

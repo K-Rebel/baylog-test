@@ -114,6 +114,8 @@
   .badge.done{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
   .step-note{font-size:.9rem;background:var(--panel2);border-radius:6px;padding:6px 8px;margin-top:7px;white-space:pre-wrap;word-break:break-word}
   .step-reading{font-family:"IBM Plex Mono",monospace;font-size:.85rem;margin-top:6px;color:var(--ink);font-weight:600}
+  .spec-ok{color:var(--green);font-weight:700;margin-left:6px}
+  .spec-bad{color:var(--red);font-weight:700;margin-left:6px}
   .step-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .step-btns button{min-height:34px;padding:4px 10px;font-size:.85rem}
 
@@ -394,7 +396,7 @@ Measure 5V reference at sensor | 4.8–5.2 V"></textarea>
       <h2 id="syncModalTitle">☁️ Account &amp; Live Cloud Sync \u00b7 TEST</h2>
       <button type="button" class="btn-small" data-close="syncModal">Close</button>
     </div>
-    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6 \u2014 adds follow-my-RO and password sign-in.</p>
+    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.1 \u2014 adds follow-my-RO and password sign-in.</p>
     <div id="syncSignedOut" style="margin-top:10px">
       <label for="syncEmail">Email for sign-in link</label>
       <div class="row">
@@ -1179,6 +1181,26 @@ function extractReadings(text) {
   return found.join(" / ");
 }
 /* A result is only recorded when "pass" or "fail" is the LAST thing said. Nothing is guessed. */
+
+function checkSpec(reading, spec) {
+  if (!reading || !spec) return "";
+  var rm = String(reading).match(/-?\d+(?:,\d{3})*(?:\.\d+)?/);
+  if (!rm) return "";
+  var val = parseFloat(rm[0].replace(/,/g, ""));
+  if (isNaN(val)) return "";
+  var s = String(spec).toLowerCase();
+  var range = s.match(/(-?\d+(?:\.\d+)?)\s*(?:to|-)\s*(-?\d+(?:\.\d+)?)/);
+  if (range) {
+    var lo = parseFloat(range[1]), hi = parseFloat(range[2]);
+    return (val >= Math.min(lo, hi) && val <= Math.max(lo, hi)) ? "in" : "out";
+  }
+  var lt = s.match(/(?:less than|under|<)\s*(-?\d+(?:\.\d+)?)/);
+  if (lt) return val < parseFloat(lt[1]) ? "in" : "out";
+  var gt = s.match(/(?:greater than|over|at least|>)\s*(-?\d+(?:\.\d+)?)/);
+  if (gt) return val > parseFloat(gt[1]) ? "in" : "out";
+  return "";
+}
+
 function verdictFor(text) {
   var t = String(text || "").toLowerCase().replace(/[\s.!,;]+$/, "");
   var m = t.match(/(?:^|[\s,;:-])(pass|passed|passes|fail|failed|fails)$/);
@@ -1204,7 +1226,7 @@ function renderConfirm() {
   if (!c) { box.classList.remove("show"); return; }
   var res = c.st.status === "pass" ? "PASS" : c.st.status === "fail" ? "FAIL" : "NO RESULT YET";
   $("confirmText").innerHTML = "<strong>Step " + (c.idx + 1) + (c.b.id !== currentId ? " (RO " + escapeHtml(c.b.ro || "—") + ")" : "") + ": " + res + "</strong><br>" +
-    escapeHtml(c.st.t) + "<br>Reading: <strong>" + escapeHtml(c.st.reading || "none captured") + "</strong>";
+    escapeHtml(c.st.t) + "<br>Reading: <strong>" + escapeHtml(c.st.reading || "none captured") + "</strong>" + (function(){ var sp = checkSpec(c.st.reading, c.st.s); return sp === "in" ? " <span class=\"spec-ok\">(In Spec)</span>" : sp === "out" ? " <span class=\"spec-bad\">(Out of Spec)</span>" : ""; })() ;
   box.classList.add("show");
 }
 function confirmAction(act) {
@@ -1347,6 +1369,20 @@ function handleNote(raw) {
   low = low.replace(/^mark (?:it |this |step )?(?:as )?/, "mark ").replace(/^(next|previous) one$/, "$1");
 
   // Navigation & quick verdict commands
+  if (low === "undo" || low === "undo last") {
+    if (pendingConfirm) { confirmAction("undo"); toast("Last note undone"); }
+    else toast("Nothing to undo");
+    return;
+  }
+  if (low === "clear step" || low === "clear this step") {
+    if (b.steps[b.currentStep]) {
+      var cs = b.steps[b.currentStep];
+      cs.status = "pending"; cs.reading = ""; cs.note = ""; cs.needsResult = false; cs._updatedAt = Date.now();
+      logLine(b, "Step " + (b.currentStep + 1) + " cleared.");
+      renderAll(); toast("Step " + (b.currentStep + 1) + " cleared");
+    }
+    return;
+  }
   if (low === "next step" || low === "next") {
     if (b.steps.length && b.currentStep < b.steps.length - 1) b.currentStep++;
     renderAll(); toast("Step " + (b.currentStep + 1)); return;
@@ -1637,7 +1673,15 @@ function renderBays() {
     var rb = document.createElement("button");
     rb.type = "button"; rb.className = "btn-small"; rb.textContent = "Reopen";
     rb.addEventListener("click", function () { b.closed = false; b._fieldTs.closed = Date.now(); switchBay(b.id); markDirty(); });
+    var db = document.createElement("button");
+    db.type = "button"; db.className = "btn-small"; db.textContent = "Delete";
+    db.addEventListener("click", function () {
+      if (!confirm("Permanently delete archived RO " + (b.ro || "-") + "?")) return;
+      bays = bays.filter(function (x) { return x.uid !== b.uid; });
+      renderAll(); toast("Archived RO deleted");
+    });
     div.appendChild(rb);
+    div.appendChild(db);
     closedBox.appendChild(div);
   });
 
@@ -1671,17 +1715,24 @@ function renderSteps() {
     var html = "<div class='step-top'><span class='step-num'>" + (i + 1) + "</span><div class='step-text'>" + escapeHtml(st.t) +
       (st.s ? "<div class='step-spec'>Spec: " + escapeHtml(st.s) + "</div>" : "") +
       "</div><span class='badge " + badgeCls + "'>" + badgeTxt + "</span></div>";
-    if (st.reading) html += "<div class='step-reading'>Measured: " + escapeHtml(st.reading) + "</div>";
+    if (st.reading) { var _sp = checkSpec(st.reading, st.s); html += "<div class='step-reading'>Measured: " + escapeHtml(st.reading) + (_sp === "in" ? "<span class='spec-ok'>✓ In Spec</span>" : _sp === "out" ? "<span class='spec-bad'>⚠ Out of Spec</span>" : "") + "</div>"; }
     if (st.note) html += "<div class='step-note'>" + escapeHtml(st.note) + "</div>";
     html += "<div class='step-btns'>" +
       "<button type='button' data-act='pass'>✓ Pass</button>" +
       "<button type='button' data-act='fail'>✗ Fail</button>" +
       "<button type='button' data-act='done'>Performed</button>" +
-      "<button type='button' data-act='clear'>Clear</button></div>";
+      "<button type='button' data-act='clear'>Clear</button>" +
+      "<button type='button' data-act='remove' style='margin-left:auto'>✕</button></div>";
     div.innerHTML = html;
     div.addEventListener("click", function (e) {
       var act = e.target.getAttribute && e.target.getAttribute("data-act");
       if (act) {
+        if (act === "remove") {
+          if ((st.note || st.reading || st.status !== "pending") && !confirm("Remove step " + (i + 1) + "?")) return;
+          b.steps.splice(i, 1);
+          if (b.currentStep >= b.steps.length) b.currentStep = Math.max(0, b.steps.length - 1);
+          bumpVersion(b); renderAll(); return;
+        }
         if (act === "clear") { st.status = "pending"; st.reading = ""; st.note = ""; }
         else st.status = act;
         st.needsResult = false;
@@ -1738,7 +1789,14 @@ function renderSaved() {
       var bb = bay(); if (!bb) return;
       bb.story = s.text; $("storyOut").value = s.text; markDirty(); toast("Template loaded");
     });
+    var delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "btn-small"; delBtn.textContent = "Delete"; delBtn.style.marginTop = "6px"; delBtn.style.marginLeft = "6px";
+    delBtn.addEventListener("click", function () {
+      savedStories[b.code] = (savedStories[b.code] || []).filter(function (x) { return x !== s; });
+      renderSaved(); markDirty(); toast("Template deleted");
+    });
     div.appendChild(btn);
+    div.appendChild(delBtn);
     box.appendChild(div);
   });
 }
@@ -1807,15 +1865,32 @@ function updateMicUI() {
   $("dockMicBtn").textContent = listening ? "⏹ Listening…" : "🎙 Tap to Talk";
   $("dockMicBtn").classList.toggle("listening", listening);
 }
+var _wakeLock = null;
+function requestWakeLock() {
+  if ("wakeLock" in navigator && !_wakeLock) {
+    navigator.wakeLock.request("screen").then(function (wl) {
+      _wakeLock = wl;
+      wl.addEventListener("release", function () { _wakeLock = null; });
+    }).catch(function () {});
+  }
+}
+function releaseWakeLock() {
+  if (_wakeLock) { try { _wakeLock.release(); } catch (e) {} _wakeLock = null; }
+}
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && listening) requestWakeLock();
+});
 function toggleMic() {
   if (!recognition) { toast("Voice not supported here"); return; }
   if (listening) {
     listening = false;
     try { recognition.stop(); } catch (e) {}
+    releaseWakeLock();
     $("voiceInterim").textContent = "";
   } else {
     listening = true;
     try { recognition.start(); } catch (e) {}
+    requestWakeLock();
   }
   updateMicUI();
 }
@@ -1846,7 +1921,24 @@ $("applyDtcBtn").addEventListener("click", function () {
   var b = bay(); if (!b) return;
   pullFields();
   var raw = $("dtcInput").value;
-  if (b.code === normCode(raw) && b.steps.length) { toast("Already on " + b.code); return; }
+  var newCode = normCode(raw);
+  if (!newCode) { setBayCode(b, ""); renderAll(); return; }
+  if (b.code === newCode && b.steps.length) { toast("Already on " + newCode); return; }
+  var hasWork = b.steps.some(function (s) { return s.status !== "pending" || s.note || s.reading; });
+  var newTree = treeFor(newCode);
+  if (hasWork && newTree && confirm("You already have logged steps on this line.\n\nOK = Append " + newCode + " steps to this line\nCancel = Replace current tree")) {
+    var added = newTree.steps.map(function (s) {
+      return { t: s.t, s: s.s, status: "pending", reading: "", note: "", _updatedAt: Date.now() };
+    });
+    b.steps = b.steps.concat(added);
+    b.code = b.code ? (b.code.indexOf(newCode) >= 0 ? b.code : b.code + ", " + newCode) : newCode;
+    b.treeTitle = (b.treeTitle ? b.treeTitle + " + " : "") + newCode;
+    b._fieldTs.code = Date.now();
+    logLine(b, "Appended " + newCode + " tree (" + added.length + " steps).");
+    bumpVersion(b, "Appended DTC " + newCode);
+    renderAll();
+    return;
+  }
   setBayCode(b, raw);
   logLine(b, "DTC " + (b.code || "—") + " loaded.");
   bumpVersion(b, "Loaded DTC " + (b.code || "—"));
