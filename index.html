@@ -396,7 +396,7 @@ Measure 5V reference at sensor | 4.8–5.2 V"></textarea>
       <h2 id="syncModalTitle">☁️ Account &amp; Live Cloud Sync \u00b7 TEST</h2>
       <button type="button" class="btn-small" data-close="syncModal">Close</button>
     </div>
-    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.1 \u2014 adds follow-my-RO and password sign-in.</p>
+    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.2 \u2014 adds follow-my-RO and password sign-in.</p>
     <div id="syncSignedOut" style="margin-top:10px">
       <label for="syncEmail">Email for sign-in link</label>
       <div class="row">
@@ -1850,14 +1850,33 @@ function setupVoice() {
   };
   recognition.onend = function () {
     $("voiceInterim").textContent = "";
-    if (listening) { try { recognition.start(); } catch (e) {} }
+    if (listening) scheduleRecRestart();
   };
   recognition.onerror = function (ev) {
-    if (ev.error === "not-allowed") {
-      listening = false; updateMicUI();
-      $("voiceStatus").textContent = "Microphone blocked — allow mic access in browser settings.";
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+      listening = false; updateMicUI(); releaseWakeLock();
+      $("voiceStatus").textContent = "Microphone blocked \u2014 allow mic access in browser settings.";
     }
+    /* 'no-speech', 'aborted', 'network': onend follows and the supervisor restarts. */
   };
+}
+var _recRestartTimer = null;
+var _recLastStart = 0;
+var _recFastEnds = 0;
+/* Android Chrome kills the speech session at every pause. The supervisor restarts it
+   for as long as the user wants to listen, with backoff if sessions die instantly. */
+function scheduleRecRestart() {
+  if (!listening || _recRestartTimer) return;
+  var now = Date.now();
+  if (_recLastStart && now - _recLastStart < 1200) { _recFastEnds++; } else { _recFastEnds = 0; }
+  var delay = Math.min(300 + _recFastEnds * 400, 2500);
+  _recRestartTimer = setTimeout(function () {
+    _recRestartTimer = null;
+    if (!listening || !recognition) return;
+    _recLastStart = Date.now();
+    try { recognition.start(); }
+    catch (e) { scheduleRecRestart(); }
+  }, delay);
 }
 function updateMicUI() {
   $("micBtn").textContent = listening ? "⏹ Stop Listening" : "🎙 Start Listening";
@@ -1884,11 +1903,13 @@ function toggleMic() {
   if (!recognition) { toast("Voice not supported here"); return; }
   if (listening) {
     listening = false;
+    if (_recRestartTimer) { clearTimeout(_recRestartTimer); _recRestartTimer = null; }
     try { recognition.stop(); } catch (e) {}
     releaseWakeLock();
     $("voiceInterim").textContent = "";
   } else {
     listening = true;
+    _recFastEnds = 0; _recLastStart = Date.now();
     try { recognition.start(); } catch (e) {}
     requestWakeLock();
   }
