@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BayLog Pro TEST (GitHub Pages)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --bg:#eef0ee; --panel:#ffffff; --panel2:#f6f7f5; --ink:#191d1f; --ink2:#4c555a;
+    --line:#d5d9d6; --accent:#c2410c; --accent-ink:#ffffff; --accent-soft:#fdeee6;
+    --blue:#1d4ed8; --blue-soft:#e3ecfd; --green:#15803d; --green-soft:#e2f4e7;
+    --red:#b91c1c; --red-soft:#fbe7e7; --amber:#b45309; --amber-soft:#fdf0dc;
+    --shadow:0 1px 2px rgba(20,24,26,.08),0 4px 14px rgba(20,24,26,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121517; --panel:#1b1f22; --panel2:#23282c; --ink:#eceff0; --ink2:#a7b0b5;
+      --line:#363d41; --accent:#f06423; --accent-ink:#16100c; --accent-soft:#3a2418;
+      --blue:#7aa5ff; --blue-soft:#22304f; --green:#4ade80; --green-soft:#1d3524;
+      --red:#f87171; --red-soft:#3d2222; --amber:#fbbf24; --amber-soft:#3a2f16;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 48px}
+  h1,h2,h3{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.02em;margin:0}
+  h2{font-size:1.45rem;font-weight:600;text-transform:uppercase}
+  h3{font-size:1.15rem;font-weight:600;text-transform:uppercase}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button,[role="button"],select,input:not([type="checkbox"]),textarea{min-height:40px}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 14px;font-weight:600}
+  button:hover{border-color:var(--ink2)}
+  button:disabled{opacity:.5;cursor:default}
+  .btn-accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn-accent:hover{border-color:var(--accent);filter:brightness(1.07)}
+  .btn-blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  @media (prefers-color-scheme: dark){.btn-blue{color:#0d1526}}
+  .btn-ghost{background:transparent}
+  .btn-small{min-height:36px;padding:5px 10px;font-size:.9rem}
+  input,textarea,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  textarea{resize:vertical}
+  label{display:block;font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-bottom:4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+
+  /* Download banner */
+  .download-card{background:var(--panel);border:2px solid var(--accent);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+  .download-card h2{font-size:1.7rem}
+  .dl-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .dl-main{flex:1 1 320px;min-width:0}
+  .dl-main p{margin:6px 0 0;color:var(--ink2)}
+  .btn-download{background:var(--accent);color:var(--accent-ink);border:none;border-radius:10px;font-size:1.15rem;font-weight:700;padding:14px 22px;min-height:54px;width:100%;max-width:340px}
+  .dl-steps{flex:1 1 300px;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .dl-steps ol{margin:6px 0 0;padding-left:20px}
+  .dl-steps li{margin:4px 0}
+  .dl-note{font-size:.88rem;color:var(--ink2);margin-top:10px}
+
+  /* Bay switcher */
+  .baybar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .bay-tab{border-radius:999px;padding:8px 14px;display:inline-flex;gap:8px;align-items:center;background:var(--panel)}
+  .bay-tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .dot{width:9px;height:9px;border-radius:50%;display:none;flex:none}
+  .dot.diag{background:#f59e0b}.dot.repair{background:#3b82f6}
+  .dot.on{display:inline-block;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){.dot.on{animation:none}}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:0}
+  @media (min-width:960px){.grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;align-items:start}.grid .col{min-width:0}}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form-grid .full{grid-column:1/-1}
+  @media (max-width:520px){.form-grid{grid-template-columns:1fr}}
+  .dtc-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+  .dtc-row .grow{flex:1 1 160px}
+  .tree-title{font-weight:700;font-size:1.05rem}
+  .tree-sub{color:var(--ink2);font-size:.9rem}
+
+  /* Steps */
+  .step{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}
+  .step.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .step-top{display:flex;gap:8px;align-items:flex-start}
+  .step-num{font-family:"IBM Plex Mono",monospace;font-weight:600;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;flex:none}
+  .step-text{flex:1;min-width:0;font-weight:500}
+  .step-spec{color:var(--ink2);font-size:.9rem;margin-top:2px}
+  .badge{flex:none;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--ink2)}
+  .badge.pass{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+  .badge.fail{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+  .badge.done{background:var(--blue-soft);color:var(--blue);border-color:var(--blue)}
+  .step-note{font-size:.92rem;background:var(--panel2);border-radius:6px;padding:6px 8px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+  .step-reading{font-family:"IBM Plex Mono",monospace;font-size:.88rem;margin-top:6px}
+  .step-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .step-btns button{min-height:36px;padding:4px 10px;font-size:.88rem}
+
+  /* Timers */
+  .timer{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+  .timer-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .timer-name{font-family:"Barlow Condensed",sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  .timer-clock{font-family:"IBM Plex Mono",monospace;font-size:1.5rem;font-weight:600}
+  .timer-total{font-size:.9rem;color:var(--ink2)}
+  .timer button{width:100%;margin-top:8px;min-height:48px;font-size:1.05rem}
+  .timer.running-diag{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+  .timer.running-repair{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+  .mic-row{display:flex;gap:8px;flex-wrap:wrap}
+  .mic-row .grow{flex:1 1 180px}
+  #micBtn.listening{background:var(--red);border-color:var(--red);color:#fff}
+  .voice-status{font-size:.9rem;color:var(--ink2);margin-top:6px;min-height:1.3em}
+  .log{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 10px;font-size:.92rem}
+  .log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+  .log div:last-child{border-bottom:none}
+  .log .t{color:var(--ink2);font-family:"IBM Plex Mono",monospace;font-size:.8rem;margin-right:6px}
+
+  .gaps{border:1px solid var(--amber);background:var(--amber-soft);border-radius:8px;padding:12px;margin:10px 0;display:none}
+  .gaps.show{display:block}
+  .gaps ul{margin:6px 0 10px;padding-left:20px}
+  #storyOut{font-family:"IBM Plex Mono",monospace;font-size:.88rem;white-space:pre-wrap}
+  .saved-item{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:var(--panel2)}
+  .saved-item .meta{font-size:.85rem;color:var(--ink2)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row .grow{flex:1 1 auto}
+  details.paste{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:10px}
+  details.paste summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+  .hint{font-size:.88rem;color:var(--ink2)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1}
+  .closed-list{display:none;margin-bottom:14px}
+  .closed-list.show{display:block}
+
+  /* Transfer */
+  .transfer-card{border:2px solid var(--blue);background:var(--panel)}
+  .transfer-card h2{color:var(--blue)}
+  .transfer-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:10px}
+  @media (min-width:860px){.transfer-grid{grid-template-columns:1fr 1fr}}
+  .transfer-box{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .transfer-box h3{margin-bottom:6px}
+  .transfer-box p{margin:6px 0;color:var(--ink2);font-size:.93rem}
+  .transfer-box textarea{font-family:"IBM Plex Mono",monospace;font-size:.8rem;word-break:break-all}
+  .qr-wrap{margin-top:10px;display:none;background:#fff;padding:10px;border-radius:8px;text-align:center}
+  .qr-wrap.show{display:block}
+  .qr-wrap canvas,.qr-wrap img,.qr-wrap table{margin:0 auto}
+  .file-label{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0;font-size:1rem;color:var(--ink);margin:0}
+  .steps-mini{margin:8px 0 0;padding-left:18px;font-size:.93rem;color:var(--ink2)}
+  .steps-mini li{margin:3px 0}
+
+  /* Account / Sync bar */
+  .sync-card{border:2px solid var(--green);background:var(--panel)}
+  .sync-card h2{color:var(--green)}
+  .sync-row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}
+  .sync-row .grow{flex:1 1 220px}
+  details.tools-drawer{padding:0}
+  details.tools-drawer>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:14px 16px;list-style:none}
+  details.tools-drawer>summary::-webkit-details-marker{display:none}
+  details.tools-drawer .drawer-body{padding:0 16px 16px}
+  .sync-card.compact .sync-intro{display:none}
+  .sync-card.compact{padding-top:10px;padding-bottom:10px}
+  .sync-card.compact .card-head h2{font-size:1.05rem}
+  .sticky-bar{position:sticky;top:6px;z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .sticky-bar .sb-ro{font-weight:700}
+  .sticky-bar .sb-sync{margin-left:auto;font-size:.85rem;color:var(--ink2);font-weight:600}
+  .sync-status{font-weight:700;font-size:.95rem;margin-top:10px}
+  .sync-status small{display:block;font-weight:500;color:var(--ink2);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ ACCOUNT + CLOUD SYNC ============ -->
+  <section class="card sync-card" id="syncCard" aria-label="Account and cloud sync">
+    <div class="card-head" style="margin-bottom:2px"><h2>☁️ Account &amp; Cloud Sync</h2><span class="hint">Auto-sync by repair order · v5 TEST — phone ↔ laptop, automatically when you're signed in</span></div>
+    <p class="sync-intro" style="margin:4px 0 0;color:var(--ink2)">Sign in once on your phone and once on your laptop with the same email. After that, your bays, trees, timers and saved stories follow you — dictate on the phone, finish on the laptop. The program works fully without signing in, too; signed-out work stays on that device and syncs up the first time you sign in there.</p>
+    <div id="syncSignedOut">
+      <div class="sync-row">
+        <div class="grow"><label for="syncEmail">Email for sign-in link</label><input id="syncEmail" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+        <button type="button" class="btn-accent" id="magicLinkBtn" style="min-height:48px">Email Me a Sign-In Link</button>
+      </div>
+      <p class="hint" style="margin-top:8px">No password. Supabase emails you a link — open it on the device you're signing in, and you're in. Do it once per device.</p>
+    </div>
+    <div id="syncSignedIn" style="display:none">
+      <div class="sync-row">
+        <p style="margin:0">Signed in as <strong id="syncUserEmail"></strong></p>
+        <button type="button" id="syncNowBtn">Sync Now</button>
+        <button type="button" id="signOutBtn">Sign Out</button>
+      </div>
+    </div>
+    <p class="sync-status" id="syncStatus">Signed out<small>Local work on this device is saved in this browser and kept until you sign in.</small></p>
+  </section>
+
+  <!-- ============ BAY SWITCHER ============ -->
+  <div class="sticky-bar" id="stickyBar">
+    <button type="button" class="btn-accent" id="stickyMicBtn">🎙 Listen</button>
+    <span class="sb-ro mono" id="stickyRO">RO —</span>
+    <span class="mono" id="stickyClocks">⏱ 0:00 · 🔧 0:00</span>
+    <span class="sb-sync" id="stickySync">☁️ Signed out</span>
+  </div>
+  <div class="baybar" id="bayBar" role="tablist" aria-label="Open bays"></div>
+  <div class="baybar">
+    <button type="button" id="newBayBtn">＋ New Bay</button>
+    <button type="button" id="sampleBtn">Load Sample RO</button>
+    <button type="button" id="closeBayBtn">Close RO</button>
+    <button type="button" id="closedToggleBtn">Closed ROs (<span id="closedCount">0</span>)</button>
+  </div>
+  <div class="card closed-list" id="closedList"><h3>Closed ROs</h3><div id="closedItems" style="margin-top:8px"></div></div>
+
+
+
+  <div class="grid">
+    <div class="col">
+      <!-- ============ RO HEADER + TREE ============ -->
+      <section class="card" aria-label="Repair order and diagnostic tree">
+        <div class="card-head"><h2>Repair Order</h2><span class="hint">Fill the header, type the code — the tree follows the code.</span></div>
+        <div class="form-grid">
+          <div><label for="roNum">RO Number</label><input id="roNum" inputmode="numeric" placeholder="e.g. 739848" /></div>
+          <div><label for="vehicle">Year / Make / Model</label><input id="vehicle" placeholder="e.g. 2022 Ram 2500 Cummins" /></div>
+          <div><label for="customer">Customer</label><input id="customer" placeholder="Customer name" /></div>
+          <div><label for="mileage">Mileage</label><input id="mileage" inputmode="numeric" placeholder="e.g. 84,210" /></div>
+          <div class="full"><label for="concern">Customer Concern</label><input id="concern" placeholder="What the customer reported" /></div>
+        </div>
+        <div class="dtc-row" style="margin-top:12px">
+          <div class="grow"><label for="dtcInput">DTC — Diagnostic Trouble Code</label><input id="dtcInput" class="mono" placeholder="e.g. P0191" style="text-transform:uppercase" /></div>
+          <button type="button" class="btn-accent" id="applyDtcBtn">Load Tree for Code</button>
+          <button type="button" id="saveHeaderBtn">Save Header</button>
+        </div>
+        <p class="hint" style="margin-top:8px">Built in: <span class="mono">P2459 · P0191 · P0088 · P0299</span> (starter trees — verify every spec against Service Info for the vehicle in front of you). Any other code: paste its tree once below and it's kept under that code for the rest of the session.</p>
+
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0" />
+        <div class="card-head" style="margin-bottom:4px">
+          <div>
+            <div class="tree-title" id="treeTitle">No tree loaded</div>
+            <div class="tree-sub" id="treeSub">Enter a DTC above to load its diagnostic tree.</div>
+          </div>
+          <button type="button" class="btn-small" id="saveTreeBtn">Save Tree Under This Code</button>
+        </div>
+        <div id="steps"></div>
+
+        <details class="paste" id="pasteBox">
+          <summary>Paste / edit the tree for this code</summary>
+          <p class="hint">One step per line. Add a spec after a pipe: <span class="mono">Measure 5V reference at sensor&nbsp;|&nbsp;4.8–5.2 V</span>. Pasting replaces the current tree and saves it under the code in the DTC box.</p>
+          <textarea id="pasteArea" rows="7" class="mono" placeholder="Verify DTC returns after clear and road test&#10;Inspect connector for corrosion, pushed pins&#10;Measure 5V reference at sensor | 4.8–5.2 V"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn-accent" id="pasteApplyBtn">Paste Tree &amp; Save Under Code</button>
+            <button type="button" id="editTreeBtn">Load Current Tree Into Editor</button>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- ============ VOICE + TIMERS ============ -->
+      <section class="card" aria-label="Voice notes and timers">
+        <div class="card-head"><h2>Voice &amp; Clocks</h2></div>
+
+        <div class="timer" id="diagTimerBox">
+          <div class="timer-head">
+            <span class="timer-name">⏱ Diag Time</span>
+            <span class="timer-clock" id="diagClock">0:00</span>
+          </div>
+          <div class="timer-total">Total this RO: <strong class="mono" id="diagTotal">0.0 hrs</strong> · fills Diag Hrs in the story</div>
+          <button type="button" class="btn-accent" id="diagBtn">Start Diag Time</button>
+        </div>
+
+        <div class="timer" id="repairTimerBox">
+          <div class="timer-head">
+            <span class="timer-name">🔧 Repair Time</span>
+            <span class="timer-clock" id="repairClock">0:00</span>
+          </div>
+          <div class="timer-total">Total this RO: <strong class="mono" id="repairTotal">0.0 hrs</strong> · fills Repair Hrs in the story</div>
+          <button type="button" class="btn-blue" id="repairBtn">Start Repair Time</button>
+        </div>
+
+        <div class="mic-row">
+          <button type="button" class="btn-accent grow" id="micBtn" style="min-height:48px">🎙 Start Listening</button>
+        </div>
+        <div class="voice-status" id="voiceStatus">Voice is off. Say “start diag time”, “stop repair time”, “step 3 …”, “next step”, “mark pass” — or start a note with “root cause…”, “repair…”, “verification…” to fill those fields.</div>
+        <div class="mic-row" style="margin-top:8px">
+          <div class="grow"><label for="noteInput">Type a note (same commands work typed)</label><input id="noteInput" placeholder="e.g. measured 0.4V drop on the 5 volt reference, pins corroded" /></div>
+          <button type="button" id="addNoteBtn" style="align-self:end">Add Note</button>
+        </div>
+        <p class="hint" style="margin-top:8px">Notes land on the step they best match — tap a step to aim the next note at it, or say “step 3”, “next step”, “mark pass”. Passing a step moves you to the next one automatically. The diag clock starts itself when your first note lands on a fresh bay.</p>
+        <h3 style="margin:14px 0 6px">Bay Log</h3>
+        <div class="log" id="bayLog"><div><span class="t">—</span>No entries yet.</div></div>
+      </section>
+
+      <!-- ============ STORY ============ -->
+      <section class="card" aria-label="Story builder">
+        <div class="card-head"><h2>Story Builder</h2><button type="button" class="btn-small" id="finishBtn">Finish Job — stop clocks &amp; build</button></div>
+        <div class="form-grid">
+          <div><label for="diagHrs">Diag Hrs</label><input id="diagHrs" class="mono" inputmode="decimal" placeholder="0.0" /></div>
+          <div><label for="repairHrs">Repair Hrs</label><input id="repairHrs" class="mono" inputmode="decimal" placeholder="0.0" /></div>
+        </div>
+        <div style="margin-top:10px"><label for="rootCause">Root Cause</label><textarea id="rootCause" rows="2" placeholder="What actually failed, and the evidence"></textarea></div>
+        <div style="margin-top:10px"><label for="repairText">Repair Performed</label><textarea id="repairText" rows="2" placeholder="What you replaced / repaired"></textarea></div>
+        <div style="margin-top:10px"><label for="verifyText">Verification</label><textarea id="verifyText" rows="2" placeholder="Road test, recheck, code status after repair"></textarea></div>
+
+        <div class="gaps" id="gapsBox" role="alert">
+          <strong>Before this story leaves — check these gaps:</strong>
+          <ul id="gapsList"></ul>
+          <div class="row">
+            <button type="button" id="keepWorkingBtn">Keep Working</button>
+            <button type="button" class="btn-accent" id="buildAnywayBtn">Build Anyway</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <label for="storyStyleSel" style="align-self:center;font-weight:600">Format</label>
+          <select id="storyStyleSel" style="width:auto">
+            <option value="full">Full story</option>
+            <option value="cdk3c">Clean CDK — Concern / Cause / Correction</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn-accent grow" id="buildBtn" style="min-height:48px">Build Story</button>
+          <button type="button" id="copyBtn">Copy Story</button>
+          <button type="button" id="dlStoryBtn">Download .txt</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" id="copyCauseBtn">Copy Cause Only</button>
+          <button type="button" id="copyCorrBtn">Copy Correction Only</button>
+          <span class="hint">For CDK's separate Cause / Correction boxes.</span>
+        </div>
+        <div style="margin-top:10px"><label for="storyOut">Story — ready to paste into the DMS</label><textarea id="storyOut" rows="12" readonly placeholder="Your compiled story appears here. It only contains tests you actually logged — nothing is invented."></textarea></div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" id="saveStoryBtn">Save Story for This Code</button>
+          <span class="hint">Saved stories load as a starting draft on the next bay with the same code.</span>
+        </div>
+        <div id="savedStories" style="margin-top:10px"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ DOWNLOAD ============ -->
+  <details class="card tools-drawer" id="downloadDrawer"><summary>⬇️ Download BayLog Pro — offline / file copy (backup)</summary><div class="drawer-body">
+    <div class="dl-row">
+      <div class="dl-main">
+        <h2>BayLog Pro — take it to your computer</h2>
+        <p>One single file. No install, no subscription. Download it, open it in Chrome or Edge, and it runs right there on your machine — DTC-driven diag trees, voice notes, diag &amp; repair clocks, and the story builder, all in the file. Cloud sync is baked into the file too: sign in with your email on the phone and on this copy, and your ROs follow you automatically.</p>
+        <p style="margin-top:14px"><button class="btn-download" id="downloadBtn" type="button">⬇&nbsp; Download BayLog Pro (.html)</button></p>
+        <p class="dl-note" id="dlStatus">The full working program is also live on this page below — try it here first, then download the same thing for your computer.</p>
+      </div>
+      <div class="dl-steps">
+        <h3>Put it on your computer</h3>
+        <ol>
+          <li>Tap <strong>Download</strong> — you get one file, <span class="mono">BayLog-Pro.html</span>.</li>
+          <li>Move it anywhere: Desktop, Documents, a USB stick.</li>
+          <li>Double-click it. It opens in your browser — use <strong>Chrome or Edge</strong> so the microphone works.</li>
+          <li>First time only: click <strong>🎙 Listen</strong> and allow microphone access when the browser asks.</li>
+          <li>Optional: right-click the file → Send to → Desktop shortcut, and it sits there like any other program.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="dl-note">Honest notes: timers, trees, notes and story building work fully offline, and signed-out work is saved in the browser on that device. Voice recognition is Chrome's built-in speech engine, so talking to it needs an internet connection — typing notes (and typed commands like “start diag time”) always works. For automatic phone → laptop sync, sign in under <strong>Account &amp; Cloud Sync</strong> on both devices; the manual <strong>Phone → Laptop Transfer</strong> below still works as a backup with no sign-in at all. Firefox has no speech recognition; iPhone Safari's is unreliable — Chrome on Android or a Windows PC is the happy path.</p>
+  </div></details>
+
+  <!-- ============ PHONE → LAPTOP TRANSFER ============ -->
+  <details class="card transfer-card tools-drawer" id="transferDrawer"><summary>📲 Phone → Laptop Transfer — manual backup (no sign-in needed)</summary><div class="drawer-body">
+    <div class="card-head" style="margin-bottom:2px"><h2>📲 Phone → Laptop Transfer</h2><span class="hint">Backup hand-off — no account needed. Signed in above? Sync already does this automatically.</span></div>
+    <p style="margin:4px 0 0;color:var(--ink2)">Talk on your phone in the bay, then move that exact RO — header, DTC, every step, reading, timer total and story — to BayLog Pro on your laptop for pasting into CDK. Pick whichever way is easiest in the moment:</p>
+    <ol class="steps-mini" style="color:var(--ink)">
+      <li><strong>On the phone:</strong> finish (or pause) the RO below, then tap <strong>Copy Transfer Code</strong> or <strong>Share / Send RO</strong>.</li>
+      <li><strong>Send it to yourself</strong> the way you already move things — text message, email to yourself, AirDrop, or save the transfer file.</li>
+      <li><strong>On the laptop:</strong> open BayLog Pro, scroll to this same Transfer box, paste the code (or load the file) and tap <strong>Load on This Device</strong>. The RO opens here, ready to build &amp; copy the story.</li>
+    </ol>
+    <div class="transfer-grid">
+      <div class="transfer-box">
+        <h3>Send from this device</h3>
+        <p>Packages the RO you're looking at right now. Build the story first if you want it included — otherwise the laptop builds it from the same steps.</p>
+        <div class="row">
+          <button type="button" class="btn-accent grow" id="copyTransferBtn" style="min-height:48px">Copy Transfer Code</button>
+          <button type="button" id="shareTransferBtn">Share / Send RO</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" id="dlTransferBtn" class="grow">Download Transfer File</button>
+          <button type="button" id="qrTransferBtn">Show QR Code</button>
+        </div>
+        <div style="margin-top:10px"><label for="transferOut">Transfer code — copy all of it</label><textarea id="transferOut" rows="4" readonly placeholder="Tap Copy Transfer Code and the code for this RO appears here."></textarea></div>
+        <div class="qr-wrap" id="qrWrap"><div id="qrBox"></div><p class="hint" style="margin-top:8px">On the laptop, this QR only helps for short ROs. For a full RO, copy / share / file is more reliable — the code is long.</p></div>
+        <p class="hint" id="transferStatus" style="margin-top:8px"></p>
+      </div>
+      <div class="transfer-box">
+        <h3>Receive on this device</h3>
+        <p>Paste a transfer code you sent from your phone, or load a transfer file. It opens as a new bay here — your bays already on this device stay untouched.</p>
+        <div><label for="transferIn">Paste transfer code here</label><textarea id="transferIn" rows="4" placeholder="Paste the whole BAYLOG1: code from your phone…"></textarea></div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn-blue grow" id="importTransferBtn" style="min-height:48px">Load on This Device</button>
+          <label class="file-label" for="transferFile">Load Transfer File</label>
+          <input type="file" id="transferFile" accept=".json,.baylog,.txt,text/plain,application/json" style="display:none" />
+        </div>
+        <p class="hint" style="margin-top:8px">Just have the finished story text (not a code)? Paste it in the box above and load it — it lands in the Story box as a draft you can copy straight into CDK.</p>
+        <p class="hint" id="importStatus" style="margin-top:4px"></p>
+      </div>
+    </div>
+  </div></details>
+
+  <p class="hint" style="text-align:center">BayLog Pro (Standalone) — starter trees are a starting point only; confirm all specs in Service Info. Stories contain only the tests, readings and times you logged.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Starter trees ================= */
+var TREES = {
+  "P2459": { title:"P2459 — Diesel Particulate Filter Regeneration Frequency", steps:[
+    {t:"Verify DTC and record freeze-frame data and regeneration history", s:""},
+    {t:"Inspect exhaust system, DPF and sensor tubes for leaks, damage and soot tracing", s:""},
+    {t:"Check DPF differential pressure sensor hoses for cracks, blockage and correct routing", s:""},
+    {t:"Measure DPF differential pressure, key on engine off", s:"0 psi differential, KOEO"},
+    {t:"Measure DPF differential pressure at warm idle", s:"Less than 1.0 psi at warm idle"},
+    {t:"Check exhaust temperature sensors for plausibility against each other at cold soak", s:"All sensors within 25 F of each other, cold"},
+    {t:"Inspect air filter and intake system for restriction", s:""},
+    {t:"Check engine oil level and condition for fuel dilution; check fuel quality", s:""},
+    {t:"Perform stationary regeneration and monitor DOC/DPF temperatures and completion", s:"Regen completes with no faults"}
+  ]},
+  "P0191": { title:"P0191 — Fuel Rail Pressure Sensor Performance", steps:[
+    {t:"Verify DTC: clear code, road test, confirm whether P0191 returns", s:""},
+    {t:"Inspect fuel rail pressure sensor connector for corrosion, pushed pins and terminal tension", s:""},
+    {t:"Measure 5 volt reference at the fuel rail pressure sensor", s:"4.8 to 5.2 V"},
+    {t:"Measure signal voltage drop on the reference and ground circuits under load", s:"Less than 0.1 V drop"},
+    {t:"Measure fuel rail pressure sensor signal voltage, key on engine off", s:"0.4 to 0.6 V KOEO"},
+    {t:"Compare scan-tool rail pressure against a mechanical gauge", s:"Within 500 psi of desired pressure"},
+    {t:"Perform injector return flow test and record volume", s:"Record total ml returned in 30 seconds"},
+    {t:"Check low-pressure fuel supply to the high-pressure pump", s:"10 to 15 psi supply pressure"}
+  ]},
+  "P0088": { title:"P0088 — Fuel Rail Pressure Too High", steps:[
+    {t:"Verify DTC: clear code, road test, confirm whether P0088 returns", s:""},
+    {t:"Inspect fuel rail pressure sensor connector and harness for damage or chafing", s:""},
+    {t:"Measure 5 volt reference at the fuel rail pressure sensor", s:"4.8 to 5.2 V"},
+    {t:"Compare scan-tool rail pressure against a mechanical gauge", s:"Within 500 psi of desired pressure"},
+    {t:"Check fuel quantity control valve operation and current draw", s:""},
+    {t:"Inspect high-pressure pump and lines for leaks or restriction on the return side", s:""},
+    {t:"Check for contaminated or incorrect fuel", s:""},
+    {t:"Monitor desired vs actual rail pressure on a road test and record both", s:"Actual tracks desired within 500 psi"}
+  ]},
+  "P0299": { title:"P0299 — Turbocharger Underboost Condition", steps:[
+    {t:"Verify DTC: clear code, road test under load, confirm whether P0299 returns", s:""},
+    {t:"Inspect all charge-air hoses, clamps and cooler for leaks, oil-soaked boots and damage", s:""},
+    {t:"Pressure-test the charge-air system with a smoke machine / regulated air", s:"Holds 30 psi, drop less than 2 psi in 15 seconds"},
+    {t:"Inspect air filter and intake tract for restriction or collapse", s:""},
+    {t:"Command turbocharger actuator sweep and watch for full, smooth travel", s:"Full travel stop to stop, no binding"},
+    {t:"Compare boost pressure against desired boost under load", s:"Within 3 psi of desired under load"},
+    {t:"Check exhaust side: DPF differential pressure and exhaust restriction", s:"Less than 1.0 psi DPF differential at warm idle"},
+    {t:"Inspect turbocharger shaft play and compressor wheel condition", s:""}
+  ]}
+};
+
+/* ================= State ================= */
+/* Pristine copy of this page exactly as served, captured before any bay
+   renders — the Download button exports THIS, never a live DOM snapshot,
+   so no in-progress work, wrapper scripts or session state get baked in. */
+var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+var baySeq = 0;
+var bays = [];
+var currentId = null;
+var customTrees = {};   /* code -> tree, session only */
+var savedStories = {};  /* code -> [{ro, when, text}] */
+var listening = false;
+var recognition = null;
+
+/* ================= Supabase cloud sync (baked-in public config) =================
+   Publishable key only — safe to ship inside the app. The service_role/secret
+   key is never in this file and must never be added. Row Level Security on
+   public.baylog_state fences every account to its own row. */
+var SUPABASE_URL = "https://osybtgsgeykhbymyseva.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hk9Gld-zpQX4gifnjXJ89Q_LjO-bo5p";
+var LOCAL_STATE_KEY = "baylog_pro_state_v2";
+var LAST_SYNC_KEY = "baylog_last_sync_at";
+var sb = null;               /* supabase client */
+var syncUser = null;         /* signed-in user or null */
+var appUpdatedAt = Date.now();
+var lastSyncAt = 0;
+try{ lastSyncAt = parseInt(localStorage.getItem(LAST_SYNC_KEY)||"0",10)||0; }catch(e){}
+var _applyingRemote = false; /* true while loading a remote/merged state */
+var _pushTimer = null, _saveTimer = null, _pushPending = false;
+var currentAt = 0;           /* when this device last switched bays — drives follow-me sync */
+var _pullTimer = null, _mergedJustNow = 0;
+
+function setSyncStatus(main, sub){
+  var el=$("syncStatus"); if(!el) return;
+  el.innerHTML = escapeHtml(main) + (sub? "<small>"+escapeHtml(sub)+"</small>" : "");
+  var st=$("stickySync"); if(st) st.textContent="☁️ "+main;
+}
+function serializeState(){
+  if(currentId!==null && bay() && !_applyingRemote){ try{ pullFields(); }catch(e){} }
+  return {
+    v:2, updatedAt: appUpdatedAt, baySeq: baySeq, currentId: currentId,
+    currentKey: bay()? bayMergeKey(bay()) : null, currentAt: currentAt,
+    bays: bays, customTrees: customTrees, savedStories: savedStories,
+    lastSyncAt: lastSyncAt
+  };
+}
+function saveLocal(){
+  try{ localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(serializeState())); }catch(e){}
+}
+function saveLocalSoon(){
+  if(_saveTimer) return;
+  _saveTimer=setTimeout(function(){ _saveTimer=null; saveLocal(); }, 400);
+}
+function loadLocalState(){
+  try{
+    var raw=localStorage.getItem(LOCAL_STATE_KEY);
+    if(!raw) return null;
+    var s=JSON.parse(raw);
+    if(!s || !Array.isArray(s.bays)) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function applyState(s){
+  if(!s) return;
+  _applyingRemote=true;
+  baySeq = s.baySeq||0;
+  bays = (s.bays||[]).map(function(b){
+    if(typeof b._updatedAt!=="number") b._updatedAt = s.updatedAt||0;
+    return b;
+  });
+  customTrees = s.customTrees||{};
+  savedStories = s.savedStories||{};
+  appUpdatedAt = s.updatedAt||Date.now();
+  if(typeof s.currentAt==="number") currentAt = s.currentAt;
+  currentId = s.currentId;
+  if(!bay()){
+    var open=bays.filter(function(b){ return !b.closed; })[0];
+    currentId = open? open.id : (bays[0]? bays[0].id : null);
+  }
+  if(currentId===null || !bay()){
+    var nb=newBay(false); currentId=nb.id;
+  }
+  pushFields(); renderBays(); renderSteps(); renderTimers(); renderLog(); renderSaved();
+  _applyingRemote=false;
+  saveLocal();
+}
+function markDirty(){
+  appUpdatedAt=Date.now();
+  var b=bay(); if(b) b._updatedAt=appUpdatedAt;
+  saveLocalSoon();
+  schedulePush();
+}
+function schedulePush(){
+  if(!syncUser || !sb) { return; }
+  _pushPending=true;
+  if(_pushTimer) clearTimeout(_pushTimer);
+  _pushTimer=setTimeout(function(){ _pushTimer=null; pushState(); }, 3000);
+}
+function fmtSyncTime(ts){
+  return new Date(ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+}
+function roLabel(b){
+  if(!b) return "RO —";
+  return "RO "+(b.ro||"—")+((b.ro && b.code)? " · "+b.code : "");
+}
+function fetchRemoteState(){
+  return sb.from("baylog_state").select("state, updated_at").eq("user_id", syncUser.id).maybeSingle()
+  .then(function(res){
+    if(res && res.error) throw res.error;
+    if(!res || !res.data || !res.data.state || !Array.isArray(res.data.state.bays)) return null;
+    var s=res.data.state;
+    s.updatedAt = s.updatedAt || (res.data.updated_at? new Date(res.data.updated_at).getTime() : 0);
+    return s;
+  });
+}
+function pushState(opts){
+  opts=opts||{};
+  if(!sb || !syncUser){ _pushPending=false; return Promise.resolve(false); }
+  if(!navigator.onLine){
+    _pushPending=true;
+    setSyncStatus("Offline — will sync later","Changes are saved on this device and will push when the connection returns.");
+    return Promise.resolve(false);
+  }
+  if(!opts.skipMerge && Date.now()-_mergedJustNow>3000){
+    /* Never blind-overwrite the cloud: pull and merge first, so newer work
+       from the other device is never clobbered by a stale push. */
+    return fetchRemoteState().then(function(remoteS){
+      if(remoteS && (remoteS.updatedAt||0) > (lastSyncAt||0)+500){
+        var merged=mergeStates(serializeState(), remoteS);
+        _mergedJustNow=Date.now();
+        applyState(merged);
+      }
+      return pushState({skipMerge:true});
+    }).catch(function(){ return pushState({skipMerge:true}); });
+  }
+  setSyncStatus("Syncing…","Pushing this device's bays, trees and stories to your account.");
+  var state=serializeState();
+  var nowIso=new Date().toISOString();
+  return sb.from("baylog_state").upsert(
+    { user_id: syncUser.id, state: state, updated_at: nowIso },
+    { onConflict: "user_id" }
+  ).then(function(res){
+    if(res && res.error) throw res.error;
+    lastSyncAt=Date.now();
+    try{ localStorage.setItem(LAST_SYNC_KEY, String(lastSyncAt)); }catch(e){}
+    _pushPending=false;
+    setSyncStatus("Synced "+fmtSyncTime(lastSyncAt),"Sync is by repair order — work pushes in seconds, this device checks for the other device's work on its own, and switching RO on one device switches the other.");
+    return true;
+  }).catch(function(err){
+    _pushPending=true;
+    setSyncStatus("Offline — will sync later","Last push didn't go through ("+((err&&err.message)||"network")+") — saved on this device, will retry.");
+    return false;
+  });
+}
+function bayMergeKey(b){
+  /* Bays merge by RO number. A bay with no RO yet keys on its device-unique
+     uid (created with the bay and carried in the synced state), so two
+     devices' different blank/first bays can never collide and discard one. */
+  var ro=(b.ro||"").trim();
+  if(ro) return "ro:"+ro.toUpperCase();
+  if(b.uid) return "uid:"+b.uid;
+  return "uid:legacy-"+(b.id||"")+"-"+(b._updatedAt||0)+"-"+(b.vehicle||"")+"-"+(b.concern||"");
+}
+function mergeBayPair(newer, older){
+  /* Same RO edited on both devices: keep the newer bay as the base, but
+     never let it silently erase the other side's work — blank fields fall
+     back to the older copy, matching tree steps merge one by one, logs
+     union, and clocked time is never lost. */
+  var out={};
+  var k;
+  for(k in older) out[k]=older[k];
+  for(k in newer) out[k]=newer[k];
+  ["vehicle","customer","mileage","concern","code","treeTitle","rootCause","repair","verification","diagHrs","repairHrs","story"].forEach(function(f){
+    if(!String(newer[f]||"").trim() && String(older[f]||"").trim()) out[f]=older[f];
+  });
+  if(Array.isArray(newer.steps) && Array.isArray(older.steps) && newer.steps.length===older.steps.length && newer.steps.length){
+    var sameTree=newer.steps.every(function(s,i){ return s.t===(older.steps[i]||{}).t; });
+    if(sameTree){
+      out.steps=newer.steps.map(function(s,i){
+        var o=older.steps[i];
+        var m={t:s.t, s:(s.s||o.s||""), status:s.status, reading:(s.reading||o.reading||""), note:(s.note||o.note||"")};
+        if(s.status==="pending" && o.status!=="pending"){ m.status=o.status; m.reading=(o.reading||s.reading||""); m.note=(o.note||s.note||""); }
+        return m;
+      });
+    }
+  }
+  var seen={}, log=[];
+  (older.log||[]).concat(newer.log||[]).forEach(function(e){
+    var key=(e.t||"")+"|"+(e.text||"");
+    if(!seen[key]){ seen[key]=1; log.push(e); }
+  });
+  out.log=log;
+  out.diagAccum=Math.max(newer.diagAccum||0, older.diagAccum||0);
+  out.repairAccum=Math.max(newer.repairAccum||0, older.repairAccum||0);
+  out.diagStart=newer.diagStart||older.diagStart||null;
+  out.repairStart=newer.repairStart||older.repairStart||null;
+  out._updatedAt=Math.max(newer._updatedAt||0, older._updatedAt||0);
+  return out;
+}
+function mergeStates(localS, remoteS){
+  /* Merge bays by RO number (uid fallback for blank ROs), keeping the newest
+     version of each matching bay and BOTH bays whenever the RO differs. */
+  var map={}, order=[];
+  function add(b){
+    var key=bayMergeKey(b);
+    if(!(key in map)){ map[key]=b; order.push(key); }
+    else {
+      var existing=map[key];
+      map[key] = ((b._updatedAt||0) >= (existing._updatedAt||0))? mergeBayPair(b, existing) : mergeBayPair(existing, b);
+    }
+  }
+  (localS.bays||[]).forEach(add);
+  (remoteS.bays||[]).forEach(add);
+  /* Renumber internal ids sequentially — they are per-device counters and
+     mean nothing across devices; identity lives in the RO/uid key above. */
+  var localCurrent=null;
+  (localS.bays||[]).forEach(function(b){ if(b.id===localS.currentId) localCurrent=b; });
+  var localCurrentKey=localCurrent? bayMergeKey(localCurrent) : null;
+  var remoteCurrentKey=remoteS.currentKey||null;
+  if(!remoteCurrentKey){
+    (remoteS.bays||[]).forEach(function(b){ if(b.id===remoteS.currentId) remoteCurrentKey=bayMergeKey(b); });
+  }
+  /* Follow-me: whichever device switched bays most recently (currentAt)
+     decides which RO is open after the merge. */
+  var winnerKey = ((remoteS.currentAt||0) > (localS.currentAt||0) && remoteCurrentKey)? remoteCurrentKey : (localCurrentKey || remoteCurrentKey);
+  var mergedBays=order.map(function(k, i){
+    var b=map[k]; b.id=i+1; return b;
+  });
+  var mergedCurrentId=mergedBays.length? mergedBays[0].id : null;
+  mergedBays.forEach(function(b){ if(winnerKey && bayMergeKey(b)===winnerKey) mergedCurrentId=b.id; });
+  var trees={}; var k;
+  for(k in (localS.customTrees||{})) trees[k]=localS.customTrees[k];
+  for(k in (remoteS.customTrees||{})) trees[k]=remoteS.customTrees[k];
+  var stories={};
+  var codes={};
+  Object.keys(localS.savedStories||{}).forEach(function(c){ codes[c]=1; });
+  Object.keys(remoteS.savedStories||{}).forEach(function(c){ codes[c]=1; });
+  Object.keys(codes).forEach(function(c){
+    var seen={}, out=[];
+    ((remoteS.savedStories||{})[c]||[]).concat((localS.savedStories||{})[c]||[]).forEach(function(s){
+      var key=(s.ro||"")+"|"+(s.when||"")+"|"+(s.text||"").slice(0,80);
+      if(!seen[key]){ seen[key]=1; out.push(s); }
+    });
+    stories[c]=out;
+  });
+  return {
+    v:2,
+    updatedAt: Math.max(localS.updatedAt||0, remoteS.updatedAt||0, Date.now()),
+    baySeq: mergedBays.length,
+    currentId: mergedCurrentId,
+    currentKey: winnerKey, currentAt: Math.max(localS.currentAt||0, remoteS.currentAt||0),
+    bays: mergedBays, customTrees: trees, savedStories: stories,
+    lastSyncAt: Date.now()
+  };
+}
+function initialSync(quiet){
+  if(!sb || !syncUser) return Promise.resolve();
+  var beforeKey = bay()? bayMergeKey(bay()) : null;
+  if(!quiet) setSyncStatus("Syncing…","Checking your account for work from your other device.");
+  return sb.from("baylog_state").select("state, updated_at").eq("user_id", syncUser.id).maybeSingle()
+  .then(function(res){
+    if(res && res.error) throw res.error;
+    var localS=serializeState();
+    if(!res || !res.data || !res.data.state || !Array.isArray(res.data.state.bays)){
+      /* No cloud copy yet — push what this device has. */
+      return pushState();
+    }
+    var remoteS=res.data.state;
+    var remoteUpdated = remoteS.updatedAt || (res.data.updated_at? new Date(res.data.updated_at).getTime() : 0);
+    remoteS.updatedAt = remoteUpdated;
+    var localUpdated = localS.updatedAt||0;
+    var localChanged = localUpdated > (lastSyncAt||0) + 500;
+    var remoteChanged = remoteUpdated > (lastSyncAt||0) + 500;
+    if(remoteChanged && localChanged){
+      var merged=mergeStates(localS, remoteS);
+      applyState(merged);
+      var afterKeyM = bay()? bayMergeKey(bay()) : null;
+      if(afterKeyM && afterKeyM!==beforeKey) toast("Now showing "+roLabel(bay())+" — followed your other device");
+      else if(!quiet) toast("Synced — bays from both devices merged, nothing discarded");
+      return pushState({skipMerge:true});
+    }
+    if(remoteChanged && remoteUpdated > localUpdated){
+      applyState(remoteS);
+      lastSyncAt=Date.now();
+      try{ localStorage.setItem(LAST_SYNC_KEY, String(lastSyncAt)); }catch(e){}
+      setSyncStatus("Synced "+fmtSyncTime(lastSyncAt),"Loaded the newer copy from your other device.");
+      var afterKeyR = bay()? bayMergeKey(bay()) : null;
+      if(afterKeyR && afterKeyR!==beforeKey) toast("Now showing "+roLabel(bay())+" — followed your other device");
+      else if(!quiet) toast("Loaded your synced work from the other device");
+      return true;
+    }
+    if(localChanged){
+      return pushState();
+    }
+    lastSyncAt=Date.now();
+    try{ localStorage.setItem(LAST_SYNC_KEY, String(lastSyncAt)); }catch(e){}
+    if(!quiet) setSyncStatus("Synced "+fmtSyncTime(lastSyncAt),"Already up to date on both devices.");
+    return true;
+  }).catch(function(err){
+    if(!quiet) setSyncStatus("Offline — will sync later","Couldn't reach sync ("+((err&&err.message)||"network")+") — local work is safe on this device.");
+  });
+}
+function pullSync(){
+  if(!sb || !syncUser || !navigator.onLine) return;
+  var ae=document.activeElement;
+  if(ae && (ae.tagName==="INPUT"||ae.tagName==="TEXTAREA") &&
+     ["roNum","vehicle","customer","mileage","concern","rootCause","repairText","verifyText","diagHrs","repairHrs"].indexOf(ae.id)>=0){
+    return; /* never swap fields out from under typing — the next cycle catches up */
+  }
+  initialSync(true);
+}
+function startAutoPull(){
+  if(_pullTimer) return;
+  _pullTimer=setInterval(pullSync, 10000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) pullSync(); });
+  window.addEventListener("focus", pullSync);
+}
+function refreshSyncUI(){
+  var signedIn=!!syncUser;
+  var sc=$("syncCard"); if(sc) sc.classList.toggle("compact", signedIn);
+  $("syncSignedOut").style.display = signedIn? "none" : "";
+  $("syncSignedIn").style.display = signedIn? "" : "none";
+  if(signedIn) $("syncUserEmail").textContent = syncUser.email||"";
+  if(!signedIn) setSyncStatus("Signed out","Local work on this device is saved in this browser and kept until you sign in.");
+}
+function initSupabase(){
+  if(!window.supabase || !window.supabase.createClient){
+    setSyncStatus("Signed out","Sync library didn't load (needs internet once) — everything else works, and sync will be available next load online.");
+    return;
+  }
+  try{ sb=window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY); }
+  catch(e){ setSyncStatus("Signed out","Sync couldn't start on this device — local mode still works fully."); return; }
+  sb.auth.getSession().then(function(res){
+    var session=res && res.data? res.data.session : null;
+    syncUser = session? session.user : null;
+    refreshSyncUI();
+    if(syncUser){ initialSync(); startAutoPull(); }
+  }).catch(function(){ refreshSyncUI(); });
+  sb.auth.onAuthStateChange(function(event, session){
+    var was=syncUser? syncUser.id : null;
+    syncUser = session? session.user : null;
+    refreshSyncUI();
+    if(syncUser && syncUser.id!==was) initialSync();
+    if(syncUser) startAutoPull();
+    if(!syncUser) setSyncStatus("Signed out","Local work on this device is saved in this browser and kept until you sign in.");
+  });
+  window.addEventListener("online", function(){
+    if(syncUser && _pushPending){ setSyncStatus("Syncing…","Back online — pushing queued changes."); pushState(); }
+    else if(syncUser){ initialSync(); }
+  });
+  window.addEventListener("offline", function(){
+    if(syncUser) setSyncStatus("Offline — will sync later","Changes keep saving on this device and will push on reconnect.");
+  });
+}
+
+function $(id){ return document.getElementById(id); }
+function nowT(){ var d=new Date(); return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },2600); }
+function cap(s){ s=(s||"").trim(); return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+function normCode(raw){
+  var c=(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!c) return "";
+  if(TREES[c]) return c;
+  /* P2459-00 style: strip trailing two-digit subcode */
+  var base=c.replace(/(\d)00$/,"$1");
+  if(TREES[base]) return base;
+  var m=c.match(/^[A-Z]\d{4}/);
+  if(m && TREES[m[0]]) return m[0];
+  return c;
+}
+function treeFor(code){
+  if(!code) return null;
+  if(customTrees[code]) return customTrees[code];
+  if(TREES[code]) return TREES[code];
+  return null;
+}
+function blankSteps(){ return []; }
+function newBay(sample){
+  baySeq++;
+  var b={
+    id: baySeq,
+    uid: "bay-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),
+    ro: sample? "730830" : "", vehicle: sample? "2021 Ram 3500 Cummins" : "",
+    customer: sample? "Sample — delete me" : "", mileage: sample? "112,540" : "",
+    concern: sample? "Check engine light on, frequent regen messages" : "",
+    code:"", treeTitle:"", steps: blankSteps(),
+    rootCause:"", repair:"", verification:"",
+    diagAccum:0, diagStart:null, repairAccum:0, repairStart:null,
+    diagHrs:"", repairHrs:"", story:"", storyStyle:"full", closed:false, sample: !!sample,
+    currentStep:0, log:[], _updatedAt: Date.now()
+  };
+  bays.push(b);
+  if(sample){ setBayCode(b,"P2459"); }
+  return b;
+}
+function bay(){ for(var i=0;i<bays.length;i++) if(bays[i].id===currentId) return bays[i]; return null; }
+function setBayCode(b, raw){
+  var code=normCode(raw);
+  b.code=code;
+  var tree=treeFor(code);
+  if(tree){
+    b.treeTitle=tree.title;
+    b.steps=tree.steps.map(function(s){ return {t:s.t, s:s.s, status:"pending", reading:"", note:""}; });
+  } else {
+    b.treeTitle= code? code+" — no tree yet for this code" : "";
+    b.steps=[];
+  }
+  b.currentStep=0;
+}
+
+/* ================= Timers ================= */
+function timerMs(b, which){
+  var total = which==="diag"? b.diagAccum : b.repairAccum;
+  var start = which==="diag"? b.diagStart : b.repairStart;
+  if(start) total += Date.now()-start;
+  return total;
+}
+function fmtClock(ms){
+  var s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  return (h>0? h+":" : "") + (h>0? String(m).padStart(2,"0") : m) + ":" + String(ss).padStart(2,"0");
+}
+function hrs(ms){ return (Math.round((ms/3600000)*10)/10).toFixed(1); }
+function startTimer(which){
+  var b=bay(); if(!b) return;
+  if(which==="diag" && !b.diagStart){ b.diagStart=Date.now(); logLine(b,"Diag time started."); }
+  if(which==="repair" && !b.repairStart){ b.repairStart=Date.now(); logLine(b,"Repair time started."); }
+  render();
+}
+function stopTimer(which, silent){
+  var b=bay(); if(!b) return;
+  if(which==="diag" && b.diagStart){
+    var sess=Date.now()-b.diagStart; b.diagAccum+=sess; b.diagStart=null;
+    if(!silent) logLine(b,"Diag session "+fmtClock(sess)+" — total diag time "+hrs(b.diagAccum)+" hrs.");
+  }
+  if(which==="repair" && b.repairStart){
+    var sess2=Date.now()-b.repairStart; b.repairAccum+=sess2; b.repairStart=null;
+    if(!silent) logLine(b,"Repair session "+fmtClock(sess2)+" — total repair time "+hrs(b.repairAccum)+" hrs.");
+  }
+  syncHrs(); render();
+}
+function syncHrs(){
+  var b=bay(); if(!b) return;
+  b.diagHrs = b.diagAccum>0||b.diagStart ? hrs(timerMs(b,"diag")) : b.diagHrs;
+  b.repairHrs = b.repairAccum>0||b.repairStart ? hrs(timerMs(b,"repair")) : b.repairHrs;
+  $("diagHrs").value=b.diagHrs||""; $("repairHrs").value=b.repairHrs||"";
+}
+
+/* ================= Log ================= */
+function logLine(b, text){
+  b.log.push({t:nowT(), text:text});
+  if(b.id===currentId) renderLog();
+}
+function renderLog(){
+  var b=bay(); var el=$("bayLog");
+  if(!b || !b.log.length){ el.innerHTML="<div><span class='t'>—</span>No entries yet.</div>"; return; }
+  el.innerHTML=b.log.map(function(e){ return "<div><span class='t'>"+e.t+"</span>"+escapeHtml(e.text)+"</div>"; }).join("");
+  el.scrollTop=el.scrollHeight;
+}
+function escapeHtml(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ================= Note parsing ================= */
+var UNITS="(?:ml|l|mm|nm|ft-?lbs?|in-?lbs?|volts?|v|amps?|a|ohms?|psi|kpa|in\\.?|inches|%|f|c)";
+function extractReading(text){
+  var re=new RegExp("(\\d+(?:\\.\\d+)?)\\s*"+UNITS+"\\b","gi");
+  var m;
+  while((m=re.exec(text))!==null){
+    var after=text.slice(re.lastIndex).trim().toLowerCase();
+    /* skip "5 v" when it names the reference circuit, not a measurement */
+    if(/^reference\b/.test(after)) continue;
+    if(/^(volt\s+)?reference\b/.test(after)) continue;
+    var unit=m[0].replace(/^[\d.]+\s*/,"");
+    return m[1]+" "+unit.replace(/\s+/g,"");
+  }
+  return "";
+}
+function verdictFor(text){
+  var t=" "+text.toLowerCase()+" ";
+  if(/\b(fail|failed|failing|out of spec|bad|leaking|leak found|damaged|broken|clogged|restricted|corrod|pushed pin|comes back|came back|returned|returns|active again|still active|collapsed|torn|loose)\b/.test(t)) return "fail";
+  if(/\b(ok|okay|good|passed|pass|within spec|normal|no fault|no leaks|holds|to spec)\b/.test(t)) return "pass";
+  return "done";
+}
+function matchStep(b, text){
+  if(b.currentStep>=0 && b.steps[b.currentStep] && b.steps[b.currentStep].status==="pending") {
+    /* prefer keyword match if it's clearly stronger */
+  }
+  var words=text.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){ return w.length>3; });
+  var best=-1, bestScore=0;
+  b.steps.forEach(function(st,i){
+    var sw=st.t.toLowerCase();
+    var score=0;
+    words.forEach(function(w){ if(sw.indexOf(w)>=0) score++; });
+    if(score>bestScore){ bestScore=score; best=i; }
+  });
+  if(bestScore>=2) return best;
+  if(b.steps[b.currentStep]) return b.currentStep;
+  for(var i=0;i<b.steps.length;i++) if(b.steps[i].status==="pending") return i;
+  return b.steps.length? b.steps.length-1 : -1;
+}
+function extractReadings(text){
+  var re=new RegExp("(\\d+(?:\\.\\d+)?)\\s*"+UNITS+"\\b","gi");
+  var out=[], m;
+  while((m=re.exec(text))!==null){
+    var after=text.slice(re.lastIndex).trim().toLowerCase();
+    if(/^reference\b/.test(after)) continue;
+    if(/^(volt\s+)?reference\b/.test(after)) continue;
+    var unit=m[0].replace(/^[\d.]+\s*/,"");
+    out.push(m[1]+" "+unit.replace(/\s+/g,""));
+    if(out.length>=4) break;
+  }
+  return out;
+}
+function nextPending(b, from){
+  for(var i=from+1;i<b.steps.length;i++) if(b.steps[i].status==="pending") return i;
+  for(var j=0;j<=from && j<b.steps.length;j++) if(b.steps[j].status==="pending") return j;
+  return -1;
+}
+function autoAdvance(b){
+  var nx=nextPending(b, b.currentStep);
+  if(nx>=0) b.currentStep=nx;
+}
+function handleNote(raw, source){
+  var b=bay(); if(!b) return;
+  var text=(raw||"").trim(); if(!text) return;
+  var low=text.toLowerCase().replace(/[.!]+$/,"");
+  if(low==="start diag time"||low==="start diagnostic time"){ startTimer("diag"); toast("Diag time started"); return; }
+  if(low==="stop diag time"||low==="stop diagnostic time"){ stopTimer("diag"); toast("Diag time stopped — "+hrs(b.diagAccum)+" hrs total"); return; }
+  if(low==="start repair time"){ startTimer("repair"); toast("Repair time started"); return; }
+  if(low==="stop repair time"){ stopTimer("repair"); toast("Repair time stopped — "+hrs(b.repairAccum)+" hrs total"); return; }
+
+  /* direct step commands: "step 3 ...", "next step", "mark pass / fail / done" */
+  var stepCmd=text.match(/^step\s+(\d+)\b[\s:.,-]*(.*)$/i);
+  if(stepCmd && b.steps.length){
+    var sn=parseInt(stepCmd[1],10);
+    if(sn>=1 && sn<=b.steps.length){
+      b.currentStep=sn-1;
+      var rest=(stepCmd[2]||"").trim();
+      if(!rest){ logLine(b,"Moved to step "+sn+"."); render(); toast("On step "+sn+" — speak your note"); return; }
+      text=rest; low=text.toLowerCase().replace(/[.!]+$/,"");
+    }
+  }
+  if((low==="next step"||low==="next") && b.steps.length){
+    var nx0=nextPending(b, b.currentStep);
+    if(nx0>=0){ b.currentStep=nx0; logLine(b,"Moved to step "+(nx0+1)+"."); }
+    render(); toast(nx0>=0? "On step "+(nx0+1) : "No pending steps left"); return;
+  }
+  var markCmd=low.match(/^mark\s+(pass|fail|done)$/) || low.match(/^(pass|fail|done)$/);
+  if(markCmd && b.steps.length && b.steps[b.currentStep]){
+    var mv=markCmd[1];
+    b.steps[b.currentStep].status=mv;
+    logLine(b,"Step "+(b.currentStep+1)+" marked "+mv+" (voice).");
+    autoAdvance(b);
+    render(); toast("Step marked "+mv); return;
+  }
+
+  var prefixMatch=text.match(/^(root cause|repair|repairs|verification|verify)\s*[:,-]?\s+(.+)$/i);
+  if(prefixMatch){
+    var field=prefixMatch[1].toLowerCase(), val=cap(prefixMatch[2]);
+    if(field==="root cause"){ b.rootCause=val; $("rootCause").value=val; logLine(b,"Root cause noted."); }
+    else if(field==="verification"||field==="verify"){ b.verification=val; $("verifyText").value=val; logLine(b,"Verification noted."); }
+    else { b.repair=val; $("repairText").value=val; logLine(b,"Repair noted."); }
+    render(); return;
+  }
+
+  if(!b.steps.length){ logLine(b,"Note (no tree loaded): "+text); render(); toast("Note logged — load a tree to file notes on steps"); return; }
+
+  /* auto-start diag clock on first real note */
+  if(!b.diagStart && b.diagAccum===0){ b.diagStart=Date.now(); logLine(b,"Diag time auto-started (first note)."); }
+
+  var idx=matchStep(b,text);
+  var st=b.steps[idx];
+  var reading=extractReadings(text).join(" / ");
+  var verdict=verdictFor(text);
+  st.note=st.note? st.note+" "+cap(text) : cap(text);
+  if(reading && !st.reading) st.reading=reading;
+  if(st.status==="pending" || verdict==="fail") st.status=verdict;
+  else if(verdict!=="done") st.status=verdict;
+  b.currentStep=idx;
+  logLine(b,"Step "+(idx+1)+": "+text+(reading? " [reading: "+reading+"]":""));
+  if(verdict==="pass"||verdict==="done") autoAdvance(b);
+  render();
+}
+
+/* ================= Story ================= */
+function specHasNumbers(s){ return /\d/.test(s||""); }
+function stepLine(st, i){
+  var word = st.status==="pass"? "checked good" : st.status==="fail"? "failed check" : "performed";
+  var line="Step "+(i+1)+": "+st.t+" — "+word;
+  if(st.reading){
+    line+=" (measured "+st.reading;
+    if(st.s && specHasNumbers(st.s)) line+=" vs. spec "+st.s;
+    line+=")";
+  }
+  line+=".";
+  if(st.note) line+=" "+st.note.replace(/\.?\s*$/,"")+".";
+  return line;
+}
+function storyParts(b){
+  var concern=(b.concern||"").trim() || (b.vehicle? ("Concern on "+b.vehicle) : "Concern not entered");
+  var causeLines=[];
+  if(b.rootCause) causeLines.push(b.rootCause.replace(/\.?\s*$/,"")+".");
+  b.steps.forEach(function(st,i){ if(st.status==="fail") causeLines.push(stepLine(st,i)); });
+  if(!causeLines.length) causeLines.push("Cause not yet determined.");
+  var corrLines=[];
+  b.steps.forEach(function(st,i){ if(st.status==="pass"||st.status==="done") corrLines.push(stepLine(st,i)); });
+  if(b.repair) corrLines.push("Repair: "+b.repair.replace(/\.?\s*$/,"")+".");
+  if(b.verification) corrLines.push("Verification: "+b.verification.replace(/\.?\s*$/,"")+".");
+  var dt=parseFloat(b.diagHrs)||0, rt=parseFloat(b.repairHrs)||0;
+  if(dt||rt) corrLines.push("Tech time: Diag "+dt.toFixed(1)+" hrs"+(rt? ", Repair "+rt.toFixed(1)+" hrs":"")+".");
+  return { concern: concern, cause: causeLines.join(" "), correction: corrLines.join(" ") };
+}
+function buildStoryText3C(b){
+  var pp=storyParts(b);
+  var head="RO "+(b.ro||"—")+" — "+(b.vehicle||"Vehicle not entered")+(b.mileage? ", "+b.mileage+" miles":"")+(b.code? " · DTC: "+b.code : "");
+  return head+"\n\nCONCERN: "+pp.concern+"\n\nCAUSE: "+pp.cause+"\n\nCORRECTION: "+(pp.correction||"See bay log.");
+}
+function buildStoryText(b){
+  if(b.storyStyle==="cdk3c") return buildStoryText3C(b);
+  var lines=[];
+  lines.push("RO "+(b.ro||"—")+" — "+(b.vehicle||"Vehicle not entered")+(b.mileage? ", "+b.mileage+" miles":""));
+  if(b.customer) lines.push("Customer: "+b.customer);
+  if(b.concern) lines.push("Concern: "+b.concern);
+  if(b.code) lines.push("DTC: "+b.code+(b.treeTitle && b.treeTitle.indexOf(b.code)===0? "" : ""));
+  lines.push("");
+  lines.push("Diagnosis:");
+  var any=false;
+  b.steps.forEach(function(st,i){ if(st.status!=="pending"){ lines.push(stepLine(st,i)); any=true; } });
+  if(!any) lines.push("No diagnostic steps logged.");
+  lines.push("");
+  if(b.rootCause) lines.push("Root cause: "+b.rootCause.replace(/\.?\s*$/,"")+".");
+  if(b.repair) lines.push("Repair: "+b.repair.replace(/\.?\s*$/,"")+".");
+  if(b.verification) lines.push("Verification: "+b.verification.replace(/\.?\s*$/,"")+".");
+  var dt=parseFloat(b.diagHrs)||0, rt=parseFloat(b.repairHrs)||0;
+  if(dt||rt) lines.push("Tech time: Diag "+dt.toFixed(1)+" hrs"+(rt? ", Repair "+rt.toFixed(1)+" hrs":"")+".");
+  return lines.join("\n");
+}
+function computeGaps(b){
+  var gaps=[];
+  b.steps.forEach(function(st,i){
+    if(st.status!=="pending" && st.s && specHasNumbers(st.s) && !st.reading)
+      gaps.push("Step "+(i+1)+" has a spec ("+st.s+") but no measured reading logged.");
+  });
+  var pending=b.steps.filter(function(s){ return s.status==="pending"; }).length;
+  var anyFail=b.steps.some(function(s){ return s.status==="fail"; });
+  if(b.steps.length && pending===b.steps.length) gaps.push("No diagnostic steps have been logged yet.");
+  else if(pending>0 && !(anyFail && b.rootCause.trim())) gaps.push(pending+" step"+(pending>1?"s":"")+" in the tree not logged yet.");
+  if(!b.steps.length) gaps.push("No diagnostic tree loaded for this code.");
+  if(!b.rootCause.trim()) gaps.push("No root cause written.");
+  if(!b.repair.trim()) gaps.push("Repair field is empty.");
+  if(!b.verification.trim()) gaps.push("Verification field is empty.");
+  if(!(parseFloat(b.diagHrs)>0) && !b.diagStart) gaps.push("No diag time logged for this RO.");
+  return gaps;
+}
+function tryBuild(){
+  var b=bay(); if(!b) return;
+  pullFields();
+  var gaps=computeGaps(b);
+  if(gaps.length){
+    $("gapsList").innerHTML=gaps.map(function(g){ return "<li>"+escapeHtml(g)+"</li>"; }).join("");
+    $("gapsBox").classList.add("show");
+    $("gapsBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+    return;
+  }
+  doBuild();
+}
+function doBuild(){
+  var b=bay(); if(!b) return;
+  $("gapsBox").classList.remove("show");
+  b.story=buildStoryText(b);
+  $("storyOut").value=b.story;
+  toast("Story built");
+}
+
+/* ================= Render ================= */
+function pullFields(){
+  var b=bay(); if(!b) return;
+  b.ro=$("roNum").value.trim(); b.vehicle=$("vehicle").value.trim();
+  b.customer=$("customer").value.trim(); b.mileage=$("mileage").value.trim();
+  b.concern=$("concern").value.trim();
+  b.rootCause=$("rootCause").value; b.repair=$("repairText").value; b.verification=$("verifyText").value;
+  b.diagHrs=$("diagHrs").value.trim(); b.repairHrs=$("repairHrs").value.trim();
+  var ss=$("storyStyleSel"); if(ss) b.storyStyle=ss.value;
+}
+function pushFields(){
+  var b=bay(); if(!b) return;
+  $("roNum").value=b.ro; $("vehicle").value=b.vehicle; $("customer").value=b.customer;
+  $("mileage").value=b.mileage; $("concern").value=b.concern;
+  $("dtcInput").value=b.code;
+  $("rootCause").value=b.rootCause; $("repairText").value=b.repair; $("verifyText").value=b.verification;
+  $("diagHrs").value=b.diagHrs||""; $("repairHrs").value=b.repairHrs||"";
+  $("storyOut").value=b.story||"";
+  var ss2=$("storyStyleSel"); if(ss2) ss2.value=b.storyStyle||"full";
+  $("gapsBox").classList.remove("show");
+}
+function renderBays(){
+  var bar=$("bayBar"); bar.innerHTML="";
+  bays.filter(function(b){ return !b.closed; }).forEach(function(b){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="bay-tab"+(b.id===currentId?" active":"");
+    btn.setAttribute("role","tab");
+    var label="RO "+(b.ro||"—")+(b.code? " · "+b.code:"");
+    btn.innerHTML=escapeHtml(label)+" <span class='dot diag"+(b.diagStart?" on":"")+"'></span><span class='dot repair"+(b.repairStart?" on":"")+"'></span>";
+    btn.addEventListener("click", function(){ switchBay(b.id); });
+    bar.appendChild(btn);
+  });
+  var closed=bays.filter(function(b){ return b.closed; });
+  $("closedCount").textContent=closed.length;
+  $("closedItems").innerHTML= closed.length? "" : "<p class='hint'>Nothing closed yet.</p>";
+  closed.forEach(function(b){
+    var div=document.createElement("div");
+    div.className="saved-item";
+    div.innerHTML="<strong>RO "+escapeHtml(b.ro||"—")+"</strong> <span class='meta'>"+escapeHtml(b.vehicle||"")+" · "+escapeHtml(b.code||"")+"</span> ";
+    var rb=document.createElement("button"); rb.type="button"; rb.className="btn-small"; rb.textContent="Reopen";
+    rb.addEventListener("click", function(){ b.closed=false; switchBay(b.id); });
+    div.appendChild(rb);
+    $("closedItems").appendChild(div);
+  });
+}
+function renderSteps(){
+  var b=bay(); var box=$("steps"); box.innerHTML="";
+  if(!b){ $("treeTitle").textContent="No bay open"; return; }
+  $("treeTitle").textContent=b.treeTitle||"No tree loaded";
+  $("treeSub").textContent= b.steps.length? b.steps.filter(function(s){return s.status!=="pending";}).length+" of "+b.steps.length+" steps logged · tap a step to aim the next note at it" : (b.code? "Paste this code's tree below — it will be kept under "+b.code+"." : "Enter a DTC above to load its diagnostic tree.");
+  b.steps.forEach(function(st,i){
+    var div=document.createElement("div");
+    div.className="step"+(i===b.currentStep?" current":"");
+    var badgeCls= st.status==="pass"? "pass" : st.status==="fail"? "fail" : st.status==="done"? "done" : "";
+    var badgeTxt= st.status==="pass"? "Pass" : st.status==="fail"? "Fail" : st.status==="done"? "Done" : "Pending";
+    var html="<div class='step-top'><span class='step-num'>"+(i+1)+"</span><div class='step-text'>"+escapeHtml(st.t)+
+      (st.s? "<div class='step-spec'>Spec: "+escapeHtml(st.s)+"</div>":"")+"</div>"+
+      "<span class='badge "+badgeCls+"'>"+badgeTxt+"</span></div>";
+    if(st.reading) html+="<div class='step-reading'>Measured: "+escapeHtml(st.reading)+"</div>";
+    if(st.note) html+="<div class='step-note'>"+escapeHtml(st.note)+"</div>";
+    html+="<div class='step-btns'>"+
+      "<button type='button' data-act='pass'>✓ Pass</button>"+
+      "<button type='button' data-act='fail'>✗ Fail</button>"+
+      "<button type='button' data-act='done'>Performed</button>"+
+      "<button type='button' data-act='clear'>Clear</button></div>";
+    div.innerHTML=html;
+    div.addEventListener("click", function(e){
+      var act=e.target.getAttribute && e.target.getAttribute("data-act");
+      if(act){
+        if(act==="clear"){ st.status="pending"; st.reading=""; st.note=""; }
+        else st.status=act;
+        b.currentStep=i; render(); return;
+      }
+      b.currentStep=i; renderSteps(); renderBays();
+    });
+    box.appendChild(div);
+  });
+}
+function renderTimers(){
+  var b=bay(); if(!b) return;
+  $("diagClock").textContent=fmtClock(timerMs(b,"diag"));
+  $("repairClock").textContent=fmtClock(timerMs(b,"repair"));
+  $("diagTotal").textContent=hrs(timerMs(b,"diag"))+" hrs";
+  $("repairTotal").textContent=hrs(timerMs(b,"repair"))+" hrs";
+  $("diagBtn").textContent=b.diagStart? "Stop Diag Time" : "Start Diag Time";
+  $("repairBtn").textContent=b.repairStart? "Stop Repair Time" : "Start Repair Time";
+  $("diagTimerBox").className="timer"+(b.diagStart?" running-diag":"");
+  $("repairTimerBox").className="timer"+(b.repairStart?" running-repair":"");
+}
+function renderSaved(){
+  var b=bay(); var box=$("savedStories"); box.innerHTML="";
+  if(!b || !b.code) return;
+  var list=savedStories[b.code]||[];
+  if(!list.length){ box.innerHTML="<p class='hint'>No saved stories for "+escapeHtml(b.code)+" yet.</p>"; return; }
+  var h=document.createElement("h3"); h.textContent="Saved stories — "+b.code; h.style.marginBottom="8px"; box.appendChild(h);
+  list.forEach(function(s){
+    var div=document.createElement("div"); div.className="saved-item";
+    div.innerHTML="<strong>RO "+escapeHtml(s.ro||"—")+"</strong> <span class='meta'>"+escapeHtml(s.when)+"</span><div class='meta' style='margin-top:4px'>"+escapeHtml(s.text.slice(0,140))+"…</div>";
+    var btn=document.createElement("button"); btn.type="button"; btn.className="btn-small"; btn.textContent="Load as Draft"; btn.style.marginTop="6px";
+    btn.addEventListener("click", function(){ var bb=bay(); if(bb){ bb.story=s.text; $("storyOut").value=s.text; toast("Saved story loaded as draft"); } });
+    div.appendChild(btn); box.appendChild(div);
+  });
+}
+function render(){ renderBays(); pushHeaderOnly(); renderSteps(); renderTimers(); renderLog(); renderSaved(); if(!_applyingRemote) markDirty(); }
+function pushHeaderOnly(){ /* fields already in DOM for current bay; only used on switch */ }
+function switchBay(id){
+  if(currentId!==null && bay()) pullFields();
+  currentId=id;
+  currentAt=Date.now(); /* follow-me: the other device switches to this RO too */
+  pushFields(); renderBays(); renderSteps(); renderTimers(); renderLog(); renderSaved();
+  markDirty();
+}
+
+/* ================= Voice ================= */
+function setupVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ $("voiceStatus").textContent="Voice recognition isn't available in this browser — use Chrome or Edge for the mic. Typed notes and typed commands work the same."; $("micBtn").disabled=true; return; }
+  recognition=new SR();
+  recognition.continuous=true; recognition.interimResults=false; recognition.lang="en-US";
+  recognition.onresult=function(ev){
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal) handleNote(ev.results[i][0].transcript,"voice");
+    }
+  };
+  recognition.onend=function(){ if(listening){ try{ recognition.start(); }catch(e){} } };
+  recognition.onerror=function(ev){
+    if(ev.error==="not-allowed"){ listening=false; $("micBtn").textContent="🎙 Start Listening"; $("micBtn").classList.remove("listening"); $("voiceStatus").textContent="Microphone blocked — allow mic access in the browser, then try again."; }
+  };
+}
+$("micBtn").addEventListener("click", function(){
+  if(!recognition){ toast("Voice not supported in this browser"); return; }
+  if(listening){
+    listening=false; try{ recognition.stop(); }catch(e){}
+    $("micBtn").textContent="🎙 Start Listening"; $("micBtn").classList.remove("listening");
+    $("voiceStatus").textContent="Voice is off.";
+  } else {
+    listening=true; try{ recognition.start(); }catch(e){}
+    $("micBtn").textContent="⏹ Stop Listening"; $("micBtn").classList.add("listening");
+    $("voiceStatus").textContent="Listening… speak a note, or say “start diag time” / “stop repair time”.";
+  }
+});
+
+/* ================= Wiring ================= */
+$("diagBtn").addEventListener("click", function(){ var b=bay(); if(!b) return; b.diagStart? stopTimer("diag") : startTimer("diag"); });
+$("repairBtn").addEventListener("click", function(){ var b=bay(); if(!b) return; b.repairStart? stopTimer("repair") : startTimer("repair"); });
+$("addNoteBtn").addEventListener("click", function(){ handleNote($("noteInput").value,"typed"); $("noteInput").value=""; });
+$("noteInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("addNoteBtn").click(); } });
+$("applyDtcBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return; pullFields();
+  var raw=$("dtcInput").value;
+  if(b.code===normCode(raw) && b.steps.length){ toast("Already on "+b.code); return; }
+  setBayCode(b, raw);
+  logLine(b,"DTC "+(b.code||"—")+" entered — "+(b.steps.length? b.steps.length+"-step tree loaded." : "no tree yet, paste it below."));
+  render();
+});
+$("saveHeaderBtn").addEventListener("click", function(){ pullFields(); renderBays(); toast("Header saved"); });
+["roNum","vehicle","customer","mileage","concern"].forEach(function(id){
+  $(id).addEventListener("change", function(){ pullFields(); renderBays(); });
+});
+$("pasteApplyBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return;
+  var code=normCode($("dtcInput").value);
+  if(!code){ toast("Enter the DTC first — the tree saves under that code"); return; }
+  var lines=$("pasteArea").value.split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  if(!lines.length){ toast("Paste at least one step"); return; }
+  var steps=lines.map(function(line){
+    var parts=line.split("|");
+    return { t:parts[0].trim(), s:(parts[1]||"").trim(), status:"pending", reading:"", note:"" };
+  });
+  customTrees[code]={ title:code+" — saved tree ("+steps.length+" steps)", steps:steps.map(function(s){ return {t:s.t, s:s.s}; }) };
+  b.code=code; b.treeTitle=customTrees[code].title; b.steps=steps; b.currentStep=0;
+  logLine(b,"Tree pasted and saved under "+code+" ("+steps.length+" steps).");
+  $("pasteBox").open=false; render(); toast("Tree saved under "+code);
+});
+$("editTreeBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return;
+  $("pasteArea").value=b.steps.map(function(s){ return s.t+(s.s? " | "+s.s : ""); }).join("\n");
+});
+$("saveTreeBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return; pullFields();
+  if(!b.code || !b.steps.length){ toast("No tree to save yet"); return; }
+  customTrees[b.code]={ title:b.treeTitle||b.code, steps:b.steps.map(function(s){ return {t:s.t, s:s.s}; }) };
+  toast("Tree saved under "+b.code);
+});
+$("buildBtn").addEventListener("click", tryBuild);
+$("storyStyleSel").addEventListener("change", function(){ var b=bay(); if(b){ b.storyStyle=this.value; markDirty(); toast(this.value==="cdk3c"? "Format: Clean CDK (3C)" : "Format: Full story"); } });
+function copyTextBlock(txt, msg){
+  function done(){ toast(msg); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, function(){ toast("Copy blocked — select the text and copy it manually"); }); }
+  else toast("Copy not available here — select the text and copy it manually");
+}
+$("copyCauseBtn").addEventListener("click", function(){ var b=bay(); if(!b) return; pullFields(); copyTextBlock(storyParts(b).cause, "Cause copied — paste into CDK's Cause box"); });
+$("copyCorrBtn").addEventListener("click", function(){ var b=bay(); if(!b) return; pullFields(); copyTextBlock(storyParts(b).correction||"See bay log.", "Correction copied — paste into CDK's Correction box"); });
+$("keepWorkingBtn").addEventListener("click", function(){ $("gapsBox").classList.remove("show"); });
+$("buildAnywayBtn").addEventListener("click", doBuild);
+$("finishBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return;
+  stopTimer("diag", true); stopTimer("repair", true); syncHrs();
+  logLine(b,"Finish Job — clocks stopped. Diag "+hrs(b.diagAccum)+" hrs, repair "+hrs(b.repairAccum)+" hrs.");
+  tryBuild();
+});
+$("copyBtn").addEventListener("click", function(){
+  var txt=$("storyOut").value;
+  if(!txt){ toast("Build the story first"); return; }
+  function done(){ toast("Story copied — paste it into the DMS"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, function(){ $("storyOut").select(); document.execCommand("copy"); done(); }); }
+  else { $("storyOut").select(); document.execCommand("copy"); done(); }
+});
+$("dlStoryBtn").addEventListener("click", function(){
+  var b=bay(); var txt=$("storyOut").value;
+  if(!txt){ toast("Build the story first"); return; }
+  downloadBlob(new Blob([txt],{type:"text/plain"}), "BayLog-RO-"+(b? (b.ro||"story") : "story")+".txt");
+});
+$("saveStoryBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return; pullFields();
+  var txt=$("storyOut").value || b.story;
+  if(!txt){ toast("Build the story first"); return; }
+  if(!b.code){ toast("Enter a DTC — stories save under the code"); return; }
+  if(!savedStories[b.code]) savedStories[b.code]=[];
+  savedStories[b.code].unshift({ro:b.ro, when:new Date().toLocaleDateString()+" "+nowT(), text:txt});
+  renderSaved(); toast("Story saved for "+b.code);
+});
+$("newBayBtn").addEventListener("click", function(){
+  if(bay()) pullFields();
+  var b=newBay(false); currentId=b.id; currentAt=Date.now(); pushFields(); render();
+  $("roNum").focus(); toast("New bay — fill the header, type the code");
+});
+$("sampleBtn").addEventListener("click", function(){
+  var existing=null;
+  bays.forEach(function(b){ if(b.sample && !b.closed) existing=b; });
+  if(existing){ switchBay(existing.id); toast("Sample bay is already open"); return; }
+  var b=newBay(true); b.log.push({t:nowT(), text:"Sample RO loaded with the P2459 starter tree."});
+  currentId=b.id; pushFields(); render();
+});
+$("closeBayBtn").addEventListener("click", function(){
+  var b=bay(); if(!b) return; pullFields();
+  stopTimer("diag", true); stopTimer("repair", true);
+  b.closed=true;
+  var next=bays.filter(function(x){ return !x.closed; })[0];
+  if(next){ currentId=next.id; pushFields(); }
+  else { var nb=newBay(false); currentId=nb.id; pushFields(); }
+  render(); toast("RO "+(b.ro||"")+" closed and archived");
+});
+$("closedToggleBtn").addEventListener("click", function(){ $("closedList").classList.toggle("show"); renderBays(); });
+
+/* ================= Account / sync wiring ================= */
+$("magicLinkBtn").addEventListener("click", function(){
+  var email=($("syncEmail").value||"").trim();
+  if(!email || email.indexOf("@")<1){ toast("Type your email first — the sign-in link goes there"); $("syncEmail").focus(); return; }
+  if(!sb){ toast("Sync is still loading — check your connection and try again in a moment"); return; }
+  $("magicLinkBtn").disabled=true;
+  setSyncStatus("Sending sign-in link…","Watch "+email+" for an email from Supabase.");
+  /* No redirect URL is passed: Supabase sends the link back to the Site URL
+     configured in the project's Auth settings, which keeps this file free of
+     any hard-coded address for itself (it also runs as a downloaded file). */
+  sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: "https://k-rebel.github.io/baylog-test/" } })
+  .then(function(res){
+    $("magicLinkBtn").disabled=false;
+    if(res && res.error) throw res.error;
+    setSyncStatus("Sign-in link sent","Open the email and tap the link to finish signing in on this device. Then sign in the same way on your other device.");
+    toast("Sign-in link sent — check your email on this device");
+  }).catch(function(err){
+    $("magicLinkBtn").disabled=false;
+    setSyncStatus("Signed out","Couldn't send the link ("+((err&&err.message)||"error")+") — check the email address and your connection, then try again.");
+    toast("Sign-in link didn't send — try again");
+  });
+});
+$("syncEmail").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("magicLinkBtn").click(); } });
+$("signOutBtn").addEventListener("click", function(){
+  if(!sb) return;
+  sb.auth.signOut().then(function(){
+    syncUser=null; refreshSyncUI();
+    toast("Signed out — this device keeps its local copy");
+  });
+});
+$("syncNowBtn").addEventListener("click", function(){
+  if(!syncUser){ toast("Sign in first"); return; }
+  initialSync().then(function(){ if(!_pushPending) pushState(); });
+});
+
+/* ================= Phone → Laptop Transfer ================= */
+function collectTransferPayload(){
+  var b=bay(); if(!b) return null;
+  pullFields();
+  /* include live timer totals */
+  var payload={
+    v:1, kind:"baylog-ro", exportedAt:new Date().toISOString(),
+    ro:b.ro, vehicle:b.vehicle, customer:b.customer, mileage:b.mileage, concern:b.concern,
+    code:b.code, treeTitle:b.treeTitle,
+    steps:b.steps.map(function(s){ return {t:s.t, s:s.s, status:s.status, reading:s.reading, note:s.note}; }),
+    currentStep:b.currentStep,
+    rootCause:b.rootCause, repair:b.repair, verification:b.verification,
+    diagMs:timerMs(b,"diag"), repairMs:timerMs(b,"repair"),
+    diagHrs:b.diagHrs, repairHrs:b.repairHrs,
+    story: $("storyOut").value || b.story || "",
+    log:b.log
+  };
+  if(!payload.story){ try{ payload.story=buildStoryText(b); }catch(e){} }
+  return payload;
+}
+function encodeTransfer(payload){
+  var json=JSON.stringify(payload);
+  var b64=btoa(unescape(encodeURIComponent(json)));
+  /* chunk for readability in messages/email */
+  return "BAYLOG1:"+b64;
+}
+function decodeTransfer(text){
+  var t=(text||"").trim();
+  var idx=t.indexOf("BAYLOG1:");
+  if(idx<0) return null;
+  var b64=t.slice(idx+8).replace(/\s+/g,"");
+  var json=decodeURIComponent(escape(atob(b64)));
+  return JSON.parse(json);
+}
+function makeTransferCode(){
+  var p=collectTransferPayload(); if(!p) return "";
+  var code=encodeTransfer(p);
+  $("transferOut").value=code;
+  $("transferStatus").textContent="Ready — RO "+(p.ro||"—")+(p.code? " · "+p.code:"")+" · "+code.length+" characters. Copy it, share it, or download the file, then load it on the laptop.";
+  return code;
+}
+function applyTransferPayload(p){
+  if(!p || p.kind!=="baylog-ro") throw new Error("not a BayLog transfer");
+  if(bay()) pullFields();
+  var b=newBay(false);
+  b.ro=p.ro||""; b.vehicle=p.vehicle||""; b.customer=p.customer||""; b.mileage=p.mileage||""; b.concern=p.concern||"";
+  b.code=p.code||""; b.treeTitle=p.treeTitle||"";
+  b.steps=(p.steps||[]).map(function(s){ return {t:s.t||"", s:s.s||"", status:s.status||"pending", reading:s.reading||"", note:s.note||""}; });
+  b.currentStep=p.currentStep||0;
+  b.rootCause=p.rootCause||""; b.repair=p.repair||""; b.verification=p.verification||"";
+  b.diagAccum=p.diagMs||0; b.repairAccum=p.repairMs||0; b.diagStart=null; b.repairStart=null;
+  b.diagHrs=p.diagHrs|| (b.diagAccum? hrs(b.diagAccum):""); b.repairHrs=p.repairHrs|| (b.repairAccum? hrs(b.repairAccum):"");
+  b.story=p.story||""; b.log=p.log||[];
+  logLine(b,"RO transferred in from another device"+(p.exportedAt? " (sent "+new Date(p.exportedAt).toLocaleString()+")" : "")+".");
+  currentId=b.id; pushFields(); render();
+  $("storyOut").value=b.story||"";
+  document.querySelector(".grid").scrollIntoView({behavior:"smooth", block:"start"});
+  return b;
+}
+$("copyTransferBtn").addEventListener("click", function(){
+  var code=makeTransferCode(); if(!code) return;
+  function done(){ toast("Transfer code copied — send it to your laptop and paste it in Receive"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done, function(){ $("transferOut").select(); document.execCommand("copy"); done(); }); }
+  else { $("transferOut").select(); document.execCommand("copy"); done(); }
+});
+$("shareTransferBtn").addEventListener("click", function(){
+  var code=makeTransferCode(); if(!code) return;
+  var b=bay();
+  var shareText="BayLog Pro RO "+(b? (b.ro||""):"")+" transfer code — paste this into BayLog Pro on the laptop under Phone → Laptop Transfer:\n\n"+code;
+  if(navigator.share){
+    navigator.share({title:"BayLog Pro RO transfer", text:shareText}).then(function(){ $("transferStatus").textContent="Shared. On the laptop, paste the code in the Receive box and tap Load on This Device."; }).catch(function(){});
+  } else if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(shareText).then(function(){ toast("No share sheet here — transfer copied instead. Email or message it to yourself."); });
+  } else {
+    $("transferOut").select(); toast("Copy the code and email or message it to yourself");
+  }
+});
+$("dlTransferBtn").addEventListener("click", function(){
+  var p=collectTransferPayload(); if(!p) return;
+  makeTransferCode();
+  var data=JSON.stringify({baylogTransfer:$("transferOut").value, payload:p}, null, 2);
+  downloadBlob(new Blob([data],{type:"application/json"}), "BayLog-Transfer-RO-"+(p.ro||"export")+".json");
+  toast("Transfer file downloaded — move it to the laptop and load it in Receive");
+});
+$("qrTransferBtn").addEventListener("click", function(){
+  var code=makeTransferCode(); if(!code) return;
+  var wrap=$("qrWrap"), box=$("qrBox");
+  if(code.length>1400){
+    wrap.classList.add("show");
+    box.innerHTML="<p style='color:#191d1f;font-weight:600;margin:4px'>This RO's code is "+code.length+" characters — too long for a reliable QR scan.<br/>Use Copy, Share, or the transfer file instead; they carry the whole RO.</p>";
+    return;
+  }
+  function draw(){
+    box.innerHTML="";
+    if(window.QRCode){ new window.QRCode(box,{text:code,width:220,height:220,correctLevel:window.QRCode.CorrectLevel.M}); wrap.classList.add("show"); }
+    else { box.innerHTML="<p style='color:#191d1f'>QR library didn't load (needs internet once). Copy / Share / File still work.</p>"; wrap.classList.add("show"); }
+  }
+  if(window.QRCode){ draw(); return; }
+  var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; s.onload=draw; s.onerror=draw; document.head.appendChild(s);
+});
+$("importTransferBtn").addEventListener("click", function(){
+  var raw=$("transferIn").value;
+  if(!raw.trim()){ toast("Paste a transfer code first"); return; }
+  try{
+    var p=decodeTransfer(raw);
+    if(p){
+      var b=applyTransferPayload(p);
+      $("importStatus").textContent="Loaded RO "+(b.ro||"—")+(b.code? " · "+b.code:"")+" from your phone. Check the story below, then Copy Story into CDK.";
+      toast("RO loaded from phone — ready on this device");
+      return;
+    }
+    /* plain story text fallback */
+    if(bay()) pullFields();
+    var nb=newBay(false); currentId=nb.id; pushFields(); render();
+    nb.story=raw.trim(); $("storyOut").value=nb.story;
+    $("importStatus").textContent="That wasn't a transfer code, so it was loaded as story text in the Story box — copy it straight into CDK.";
+    toast("Story text loaded as a draft");
+  }catch(e){
+    $("importStatus").textContent="That code didn't load — make sure you copied the whole BAYLOG1: code, start to finish, with nothing cut off.";
+    toast("Transfer code didn't load — copy the whole code");
+  }
+});
+$("transferFile").addEventListener("change", function(){
+  var f=this.files && this.files[0]; if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var text=String(reader.result||"");
+      var p=null;
+      try{ var j=JSON.parse(text); if(j && j.payload) p=j.payload; else if(j && j.kind==="baylog-ro") p=j; }catch(e){}
+      if(!p) p=decodeTransfer(text);
+      if(!p) throw new Error("no payload");
+      var b=applyTransferPayload(p);
+      $("importStatus").textContent="Loaded RO "+(b.ro||"—")+" from the transfer file.";
+      toast("RO loaded from transfer file");
+    }catch(e){
+      $("importStatus").textContent="That file didn't load — use a transfer file downloaded from BayLog Pro on the phone.";
+      toast("Transfer file didn't load");
+    }
+    $("transferFile").value="";
+  };
+  reader.readAsText(f);
+});
+
+/* ================= Download the standalone file ================= */
+function downloadBlob(blob, name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+}
+$("downloadBtn").addEventListener("click", function(){
+  var html=PRISTINE_HTML;
+  downloadBlob(new Blob([html],{type:"text/html"}), "BayLog-Pro.html");
+  $("dlStatus").textContent="Downloaded a CLEAN BayLog-Pro.html — no work or sign-ins baked in. Find it in your Downloads folder, move it to your Desktop, and double-click to run it in Chrome or Edge. Heads-up: a file copy keeps its data in that browser only and can't receive the sign-in link — the synced home is baylog-pro.netlify.app.";
+  toast("BayLog-Pro.html downloaded");
+});
+
+/* ================= Boot + clock tick ================= */
+var _localState=loadLocalState();
+if(_localState && _localState.bays.length){
+  _applyingRemote=true;
+  baySeq=_localState.baySeq||0;
+  bays=_localState.bays;
+  customTrees=_localState.customTrees||{};
+  savedStories=_localState.savedStories||{};
+  appUpdatedAt=_localState.updatedAt||Date.now();
+  currentAt=_localState.currentAt||0;
+  currentId=_localState.currentId;
+  if(!bay()){
+    var _open=bays.filter(function(b){ return !b.closed; })[0];
+    currentId=_open? _open.id : bays[0].id;
+  }
+  /* timers that were running when the page closed keep their start stamps */
+  _applyingRemote=false;
+  pushFields(); renderBays(); renderSteps(); renderTimers(); renderLog(); renderSaved();
+} else {
+  var first=newBay(false);
+  currentId=first.id;
+  pushFields(); render();
+}
+$("stickyMicBtn").addEventListener("click", function(){ $("micBtn").click(); });
+setInterval(function(){
+  var sm=$("stickyMicBtn");
+  if(sm){ sm.textContent = listening? "⏹ Stop" : "🎙 Listen"; }
+  var sb2=bay();
+  if(sb2){
+    $("stickyClocks").textContent="⏱ "+fmtClock(timerMs(sb2,"diag"))+" · 🔧 "+fmtClock(timerMs(sb2,"repair"));
+    $("stickyRO").textContent="RO "+(sb2.ro||"—")+(sb2.code? " · "+sb2.code : "");
+  }
+}, 1000);
+setupVoice();
+initSupabase();
+setInterval(function(){ var b=bay(); if(b && (b.diagStart||b.repairStart)){ renderTimers(); renderBays(); syncHrs(); } }, 1000);
+</script>
+</body>
+</html>
