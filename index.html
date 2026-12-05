@@ -187,7 +187,7 @@
       <div class="brand-logo">BL</div>
       <span class="brand-name">BayLog Pro</span>
       <span class="brand-tag" id="deviceTag">Desktop</span>
-      <span class="brand-tag" id="buildTag">TEST v6.4</span>
+      <span class="brand-tag" id="buildTag">TEST v6.5</span>
     </div>
     <button type="button" class="sync-pill" id="openSyncModalBtn" title="Account & Cloud Sync">
       <span class="sync-dot" id="syncDot"></span>
@@ -310,6 +310,7 @@ Measure 5V reference at sensor | 4.8–5.2 V"></textarea>
           <button type="button" class="btn-accent grow" id="micBtn" style="min-height:48px;font-size:1.05rem">🎙 Start Listening</button>
         </div>
         <div class="voice-interim" id="voiceInterim"></div>
+        <div class="voice-status" id="voiceLog" style="font-family:monospace;font-size:11px;white-space:pre-wrap;"></div>
         <div class="voice-status" id="voiceStatus">Say “pass” or “fail” LAST to record a result. Also: “step 3 ...”, “next step”, “mark fail”, “start the diag clock”, “stop repair time”, “cause / repair / verification ...”.</div>
 
         <div class="mic-row" style="margin-top:8px">
@@ -397,7 +398,7 @@ Measure 5V reference at sensor | 4.8–5.2 V"></textarea>
       <h2 id="syncModalTitle">☁️ Account &amp; Live Cloud Sync \u00b7 TEST</h2>
       <button type="button" class="btn-small" data-close="syncModal">Close</button>
     </div>
-    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.4 \u2014 adds follow-my-RO and password sign-in.</p>
+    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.5 \u2014 adds follow-my-RO and password sign-in.</p>
     <div id="syncSignedOut" style="margin-top:10px">
       <label for="syncEmail">Email for sign-in link</label>
       <div class="row">
@@ -1852,6 +1853,7 @@ function setupVoice() {
   recognition.continuous = true;
   recognition.interimResults = true;
   recognition.lang = "en-US";
+  recognition.onstart = function () { vlog("listening"); };
   recognition.onresult = function (ev) {
     var interim = "";
     for (var i = ev.resultIndex; i < ev.results.length; i++) {
@@ -1868,12 +1870,17 @@ function setupVoice() {
   };
   recognition.onend = function () {
     $("voiceInterim").textContent = "";
+    vlog("ended" + (_lastRecErr ? " (" + _lastRecErr + ")" : "") + (listening ? " \u2014 restarting" : ""));
+    _lastRecErr = "";
     if (listening) {
       if (_pendingInterim) { var _salvage = _pendingInterim; _pendingInterim = ""; try { handleNote(_salvage); } catch (e) {} }
       scheduleRecRestart();
     }
   };
   recognition.onerror = function (ev) {
+    _lastRecErr = ev.error || "unknown";
+    vlog("error: " + _lastRecErr);
+    if (ev.error === "network") toast("Speech connection dropped \u2014 restarting the mic");
     if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
       listening = false; updateMicUI(); releaseWakeLock();
       $("voiceStatus").textContent = "Microphone blocked \u2014 allow mic access in browser settings.";
@@ -1906,6 +1913,13 @@ function updateMicUI() {
   $("dockMicBtn").classList.toggle("listening", listening);
 }
 var _pendingInterim = "";
+var _lastRecErr = "";
+var _vlogLines = [];
+function vlog(msg) {
+  _vlogLines.push(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) + " " + msg);
+  if (_vlogLines.length > 4) _vlogLines.shift();
+  var el = $("voiceLog"); if (el) el.textContent = _vlogLines.join("  \u00b7  ");
+}
 var _wakeLock = null;
 function requestWakeLock() {
   if ("wakeLock" in navigator && !_wakeLock) {
