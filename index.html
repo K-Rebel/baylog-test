@@ -187,7 +187,7 @@
       <div class="brand-logo">BL</div>
       <span class="brand-name">BayLog Pro</span>
       <span class="brand-tag" id="deviceTag">Desktop</span>
-      <span class="brand-tag" id="buildTag">TEST v6.3</span>
+      <span class="brand-tag" id="buildTag">TEST v6.4</span>
     </div>
     <button type="button" class="sync-pill" id="openSyncModalBtn" title="Account & Cloud Sync">
       <span class="sync-dot" id="syncDot"></span>
@@ -397,7 +397,7 @@ Measure 5V reference at sensor | 4.8–5.2 V"></textarea>
       <h2 id="syncModalTitle">☁️ Account &amp; Live Cloud Sync \u00b7 TEST</h2>
       <button type="button" class="btn-small" data-close="syncModal">Close</button>
     </div>
-    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.3 \u2014 adds follow-my-RO and password sign-in.</p>
+    <p class="hint">Sign in with the same email on your phone and laptop. Changes push automatically after 1.5s and pull live via Supabase Realtime + background sync. Merged build v6.4 \u2014 adds follow-my-RO and password sign-in.</p>
     <div id="syncSignedOut" style="margin-top:10px">
       <label for="syncEmail">Email for sign-in link</label>
       <div class="row">
@@ -1303,6 +1303,7 @@ function startTimer(which) {
   bays.forEach(function (x) { closeOpenSessions(x, null, false); });
   b.sessions.push({ id: "s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7), kind: which, start: Date.now(), end: null, device: DEVICE_LABEL });
   logLine(b, cap(which) + " time started.");
+  noteWork(b);
   renderAll(); syncHrs();
 }
 function stopTimer(which, silent) {
@@ -1354,6 +1355,15 @@ function advanceToNextPending(b, fromIdx) {
 }
 
 function handleNote(raw) {
+  handleNoteInner(raw);
+  var wb = bay(); if (!wb || wb.closed) return;
+  var wlow = (raw || "").trim().toLowerCase().replace(/[.!]+$/, "");
+  if (/^(start|begin|resume|stop|end|pause)\b/.test(wlow)) return;
+  if (wlow === "next step" || wlow === "next" || wlow === "previous step" || wlow === "prev step" || wlow === "back") return;
+  noteWork(wb);
+  ensureClockForWork(wb);
+}
+function handleNoteInner(raw) {
   var b = bay(); if (!b) return;
   var text = (raw || "").trim(); if (!text) return;
   var low = text.toLowerCase().replace(/[.!]+$/, "").trim();
@@ -1817,6 +1827,11 @@ function renderAll() {
 }
 function switchBay(id) {
   if (currentId !== null && bay()) pullFields();
+  var _ob = bay();
+  if (_ob && _ob.id !== id && (running(_ob, "diag") || running(_ob, "repair"))) {
+    closeOpenSessions(_ob, null, false);
+    logLine(_ob, "Clock paused \u2014 switched to another RO.");
+  }
   currentId = id;
   pushFields();
   renderAllUI();
@@ -1841,17 +1856,22 @@ function setupVoice() {
     var interim = "";
     for (var i = ev.resultIndex; i < ev.results.length; i++) {
       if (ev.results[i].isFinal) {
+        _pendingInterim = "";
         $("voiceInterim").textContent = "";
         handleNote(ev.results[i][0].transcript);
       } else {
         interim += ev.results[i][0].transcript;
       }
     }
-    if (interim) $("voiceInterim").textContent = "Hearing: “" + interim.trim() + "”";
+    _recFastEnds = 0;
+    if (interim) { _pendingInterim = interim.trim(); $("voiceInterim").textContent = "Hearing: \u201c" + interim.trim() + "\u201d"; }
   };
   recognition.onend = function () {
     $("voiceInterim").textContent = "";
-    if (listening) scheduleRecRestart();
+    if (listening) {
+      if (_pendingInterim) { var _salvage = _pendingInterim; _pendingInterim = ""; try { handleNote(_salvage); } catch (e) {} }
+      scheduleRecRestart();
+    }
   };
   recognition.onerror = function (ev) {
     if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
@@ -1870,7 +1890,7 @@ function scheduleRecRestart() {
   if (!listening || _recRestartTimer) return;
   var now = Date.now();
   if (_recLastStart && now - _recLastStart < 1200) { _recFastEnds++; } else { _recFastEnds = 0; }
-  var delay = Math.min(300 + _recFastEnds * 400, 2500);
+  var delay = Math.min(200 + _recFastEnds * 400, 2500);
   _recRestartTimer = setTimeout(function () {
     _recRestartTimer = null;
     if (!listening || !recognition) return;
@@ -1885,12 +1905,13 @@ function updateMicUI() {
   $("dockMicBtn").textContent = listening ? "⏹ Listening…" : "🎙 Tap to Talk";
   $("dockMicBtn").classList.toggle("listening", listening);
 }
+var _pendingInterim = "";
 var _wakeLock = null;
 function requestWakeLock() {
   if ("wakeLock" in navigator && !_wakeLock) {
     navigator.wakeLock.request("screen").then(function (wl) {
       _wakeLock = wl;
-      wl.addEventListener("release", function () { _wakeLock = null; });
+      wl.addEventListener("release", function () { _wakeLock = null; if (listening) setTimeout(requestWakeLock, 1000); });
     }).catch(function () {});
   }
 }
@@ -1918,6 +1939,32 @@ function toggleMic() {
 }
 
 /* ==================== EVENT WIRING ==================== */
+/* Work-clock rules (user, Dec 5 2026): a bay's clock counts only while that RO line
+   is being worked. Switching ROs pauses it; logging work starts/resumes it;
+   10 minutes with no work logged stops it. */
+var _lastWorkAt = 0;
+var _lastWorkUid = null;
+var _ensuringClock = false;
+function noteWork(b) { if (b) { _lastWorkAt = Date.now(); _lastWorkUid = b.uid; } }
+function ensureClockForWork(b) {
+  if (_ensuringClock || !b || b.closed) return;
+  if (running(b, "diag") || running(b, "repair")) return;
+  var kind = (b.sessions.some(function (x) { return x.kind === "repair"; }) || b.repair || b.rootCause) ? "repair" : "diag";
+  _ensuringClock = true;
+  try { startTimer(kind); } catch (e) {}
+  _ensuringClock = false;
+}
+setInterval(function () {
+  if (!_lastWorkAt || !_lastWorkUid) return;
+  var wb = bays.filter(function (x) { return x.uid === _lastWorkUid; })[0];
+  if (!wb) return;
+  if ((running(wb, "diag") || running(wb, "repair")) && Date.now() - _lastWorkAt > 10 * 60 * 1000) {
+    closeOpenSessions(wb, null, false);
+    logLine(wb, "Clock auto-stopped \u2014 no work logged for 10 minutes.");
+    if (bay() && bay().uid === wb.uid) toast("Clock stopped \u2014 no work logged for 10 min (RO " + (wb.ro || "\u2014") + ")");
+    renderAll();
+  }
+}, 30000);
 $("deviceTag").textContent = DEVICE_LABEL;
 $("micBtn").addEventListener("click", toggleMic);
 $("dockMicBtn").addEventListener("click", toggleMic);
